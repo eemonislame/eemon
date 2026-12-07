@@ -1,0 +1,4120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NVIDIA GB300 NVL72 3D Diorama</title>
+    <meta
+      name="description"
+      content="Photorealistic interactive 3D diorama of an NVIDIA GB300 NVL72 GPU rack server with liquid cooling flow and electrical lightning conduits."
+    />
+    <meta property="og:title" content="NVIDIA GB300 NVL72 3D Diorama" />
+    <meta
+      property="og:description"
+      content="Photorealistic interactive 3D diorama of an NVIDIA GB300 NVL72 GPU rack server with liquid cooling flow and electrical lightning conduits."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #c7c1b5;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #viewport {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: #c7c1b5;
+        z-index: 1;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+        touch-action: none;
+      }
+
+      #scene-title {
+        position: fixed;
+        top: 26px;
+        left: 30px;
+        z-index: 15;
+        pointer-events: none;
+        padding-left: 13px;
+        border-left: 3px solid #3fa600;
+        font-family: "Avenir Next", "Segoe UI", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+        font-size: clamp(18px, 2.1vw, 25px);
+        font-weight: 700;
+        letter-spacing: 0.045em;
+        line-height: 1.15;
+        color: #191c1f;
+      }
+
+      #scene-title span {
+        font-weight: 500;
+        color: #323539;
+      }
+
+      #playback-bar {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        background: rgba(20, 22, 26, 0.84);
+        border: 1px solid rgba(0, 0, 0, 0.22);
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+
+      #callout-lines {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 12;
+      }
+
+      #callout-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 13;
+        overflow: hidden;
+      }
+
+      .callout-tag {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: none;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 11px;
+        border-radius: 6px;
+        background: rgba(20, 23, 27, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #f0f4f8;
+        font-family: "Avenir Next", "Segoe UI", "SF Pro Display", system-ui, sans-serif;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+        will-change: transform, opacity;
+      }
+
+      .callout-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .pb-btn {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #d6dde6;
+        cursor: pointer;
+        transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      }
+
+      .pb-btn:hover {
+        background: rgba(70, 224, 0, 0.16);
+        border-color: rgba(70, 224, 0, 0.55);
+        color: #54ff00;
+      }
+
+      .pb-btn svg {
+        width: 15px;
+        height: 15px;
+        fill: currentColor;
+      }
+
+      #pb-track {
+        position: relative;
+        width: 168px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+      }
+
+      #pb-rail {
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.16);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      #pb-fill {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #2ec400, #4eff00);
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="viewport" aria-label="NVIDIA GB300 NVL72 3D Diorama"></div>
+    <div id="scene-title" aria-label="NVIDIA GB300 NVL72 3D">NVIDIA <span>GB300 NVL72 3D</span></div>
+    <svg id="callout-lines" aria-hidden="true"></svg>
+    <div id="callout-layer" aria-hidden="true"></div>
+
+    <div id="playback-bar">
+      <button id="btn-play" class="pb-btn" type="button" aria-label="Play or Pause">
+        <svg id="icon-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg id="icon-play" viewBox="0 0 24 24" style="display:none"><path d="M7 5.2v13.6a.8.8 0 0 0 1.24.67l10.6-6.8a.8.8 0 0 0 0-1.34L8.24 4.53A.8.8 0 0 0 7 5.2Z"/></svg>
+      </button>
+      <div id="pb-track" role="slider" aria-label="Timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="pb-rail"><div id="pb-fill"></div></div>
+      </div>
+      <button id="btn-replay" class="pb-btn" type="button" aria-label="Replay">
+        <svg viewBox="0 0 24 24"><path d="M12 5V2.2a.5.5 0 0 0-.85-.35L6.6 6.4a.5.5 0 0 0 0 .7l4.55 4.55a.5.5 0 0 0 .85-.35V8.5a5.5 5.5 0 1 1-5.22 7.22.9.9 0 0 0-1.7.58A7.3 7.3 0 1 0 12 5Z"/></svg>
+      </button>
+      <button id="btn-skip" class="pb-btn" type="button" aria-label="Skip to Assembled">
+        <svg viewBox="0 0 24 24"><path d="M5.5 5.4v13.2a.7.7 0 0 0 1.1.58l9.2-6.6a.7.7 0 0 0 0-1.16l-9.2-6.6a.7.7 0 0 0-1.1.58ZM17.5 5.5h2a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5V6a.5.5 0 0 1 .5-.5Z"/></svg>
+      </button>
+    </div>
+
+    <script type="module">
+      import * as THREE from "https://esm.sh/three@0.170.0";
+      import { OrbitControls } from "https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js";
+      import { RoomEnvironment } from "https://esm.sh/three@0.170.0/examples/jsm/environments/RoomEnvironment.js";
+      import { mergeGeometries } from "https://esm.sh/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js";
+
+      // -----------------------------------------------------------------------
+      // 1. Renderer & Software-WebGL Detection
+      // -----------------------------------------------------------------------
+      const container = document.getElementById("viewport");
+
+      const isSoftwareGl = (() => {
+        try {
+          const probe = document.createElement("canvas").getContext("webgl2");
+          if (!probe) return true;
+          const ext = probe.getExtension("WEBGL_debug_renderer_info");
+          const param = ext ? ext.UNMASKED_RENDERER_WEBGL : probe.RENDERER;
+          const gpu = String(probe.getParameter(param) || "");
+          probe.getExtension("WEBGL_lose_context")?.loseContext();
+          return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+        } catch {
+          return true;
+        }
+      })();
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: "high-performance",
+        alpha: true,
+      });
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(
+        isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+      );
+      const initW = Math.max(1, container.clientWidth || window.innerWidth);
+      const initH = Math.max(1, container.clientHeight || window.innerHeight);
+      renderer.setSize(initW, initH);
+      renderer.shadowMap.enabled = !isSoftwareGl;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // WebGL Context Loss Recovery
+      renderer.domElement.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Scene, Camera, Controls & Studio Environment
+      // -----------------------------------------------------------------------
+      const scene = new THREE.Scene();
+      scene.background = null;
+
+      const camera = new THREE.PerspectiveCamera(
+        34,
+        initW / initH,
+        0.05,
+        60
+      );
+      const DEFAULT_CAM_POS = new THREE.Vector3(1.68, 1.52, 2.98);
+      const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.06, 0.0);
+      const HERO_TRAY_POS = new THREE.Vector3(0.0, 0.88, 0.58);
+      camera.position.set(0.46, 1.36, 1.24);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.copy(HERO_TRAY_POS);
+      controls.enableDamping = !isSoftwareGl;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 0.55;
+      controls.maxDistance = 6.5;
+      controls.minPolarAngle = 0.12;
+      controls.maxPolarAngle = Math.PI * 0.65;
+      controls.update();
+
+      // Smooth camera reset on double click; manual drag disables auto camera tour
+      let resettingCamera = false;
+      let autoCam = true;
+      renderer.domElement.addEventListener("dblclick", () => {
+        autoCam = false;
+        resettingCamera = true;
+      });
+      controls.addEventListener("start", () => {
+        autoCam = false;
+        resettingCamera = false;
+      });
+
+      // Studio Reflection Map (RoomEnvironment)
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmremGenerator.fromScene(
+        new RoomEnvironment(),
+        0.04
+      ).texture;
+      scene.environmentIntensity = 0.78;
+      pmremGenerator.dispose();
+
+      // -----------------------------------------------------------------------
+      // 3. Studio Lighting Rig
+      // -----------------------------------------------------------------------
+      const hemiLight = new THREE.HemisphereLight(0xdbe4f0, 0x545048, 0.88);
+      hemiLight.position.set(0, 6, 0);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff6ec, 2.15);
+      keyLight.position.set(2.6, 4.2, 3.2);
+      if (!isSoftwareGl) {
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 0.5;
+        keyLight.shadow.camera.far = 12;
+        keyLight.shadow.camera.left = -1.6;
+        keyLight.shadow.camera.right = 1.6;
+        keyLight.shadow.camera.top = 2.6;
+        keyLight.shadow.camera.bottom = -0.6;
+        keyLight.shadow.bias = -0.0004;
+        keyLight.shadow.normalBias = 0.018;
+      }
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xa6c8f0, 1.15);
+      rimLight.position.set(-2.8, 3.2, -2.5);
+      scene.add(rimLight);
+
+      const sideFillLight = new THREE.DirectionalLight(0xe4eaf2, 0.65);
+      sideFillLight.position.set(3.2, 1.6, -1.2);
+      scene.add(sideFillLight);
+
+      // Subtle Local Colored Accent Lights (Clear Aqua & Deep Orange)
+      const waterGlowLight = new THREE.PointLight(0x38bfff, 0.45, 1.3, 2.0);
+      waterGlowLight.position.set(-0.46, 0.45, 0.25);
+      scene.add(waterGlowLight);
+
+      const pipeGlowLight = new THREE.PointLight(0x38bfff, 0.3, 1.1, 2.0);
+      pipeGlowLight.position.set(-0.46, 1.45, 0.26);
+      scene.add(pipeGlowLight);
+
+      const electricGlowLight = new THREE.PointLight(0xff6600, 0.75, 1.5, 2.0);
+      electricGlowLight.position.set(0.47, 1.15, -0.18);
+      scene.add(electricGlowLight);
+
+      const powerBoxLight = new THREE.PointLight(0xff6e00, 0.55, 1.0, 2.0);
+      powerBoxLight.position.set(0.47, 0.32, -0.05);
+      scene.add(powerBoxLight);
+
+      // Flat #c7c1b5 background handled directly via scene.background
+
+      // -----------------------------------------------------------------------
+      // 4. Procedural Textures (Brushed Metal, Server Blades, NVIDIA Branding)
+      // -----------------------------------------------------------------------
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+      function createBrushedMetalBump() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#808080";
+        ctx.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y++) {
+          const v = 115 + Math.floor(Math.random() * 26);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.fillRect(0, y, 256, 1);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const brushedBump = createBrushedMetalBump();
+
+      function createBladeFrontTexture() {
+        const w = 1024;
+        const h = 192;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+
+        // Brushed dark gunmetal chassis faceplate
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, "#383d42");
+        bgGrad.addColorStop(0.18, "#262a2e");
+        bgGrad.addColorStop(0.85, "#1f2326");
+        bgGrad.addColorStop(1, "#16191c");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Top & bottom machined bevel lines
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.fillRect(10, 4, w - 20, 4);
+        ctx.fillStyle = "rgba(0,0,0,0.65)";
+        ctx.fillRect(0, h - 6, w, 6);
+
+        // Left perforated grille zone
+        ctx.fillStyle = "#15181a";
+        ctx.fillRect(88, 22, 238, h - 44);
+        ctx.fillStyle = "#0a0c0d";
+        for (let x = 98; x < 316; x += 14) {
+          for (let y = 30; y < h - 32; y += 16) {
+            ctx.fillRect(x, y, 8, 9);
+          }
+        }
+
+        // Center-left vertical drive/bus slots
+        for (let i = 0; i < 4; i++) {
+          const sx = 342 + i * 38;
+          ctx.fillStyle = "#1a1d20";
+          ctx.fillRect(sx, 20, 30, h - 40);
+          ctx.strokeStyle = "#484f57";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(sx + 1, 21, 28, h - 42);
+          ctx.fillStyle = "#101214";
+          ctx.fillRect(sx + 6, 36, 18, h - 72);
+        }
+
+        // Center recessed manifold bridge
+        ctx.fillStyle = "#2d3237";
+        ctx.fillRect(504, 18, 134, h - 36);
+        ctx.fillStyle = "#15181b";
+        ctx.fillRect(516, 42, 110, h - 84);
+
+        // Center-right cooling louvers & ports
+        ctx.fillStyle = "#16191c";
+        ctx.fillRect(654, 22, 186, h - 44);
+        ctx.fillStyle = "#0a0c0d";
+        for (let x = 664; x < 830; x += 15) {
+          for (let y = 30; y < h - 32; y += 16) {
+            ctx.fillRect(x, y, 9, 9);
+          }
+        }
+
+        // Right latch recess bay
+        ctx.fillStyle = "#2b3035";
+        ctx.fillRect(852, 20, 84, h - 40);
+        ctx.fillStyle = "#111315";
+        ctx.fillRect(866, 36, 54, h - 72);
+
+        // Micro rivets
+        ctx.fillStyle = "#6c747d";
+        [72, 332, 496, 646, 846, 948].forEach((rx) => {
+          ctx.beginPath();
+          ctx.arc(rx, 24, 4, 0, Math.PI * 2);
+          ctx.arc(rx, h - 24, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const bladeFrontTex = createBladeFrontTexture();
+
+      // -----------------------------------------------------------------------
+      // High-Res NVIDIA Side Panel Branding (Eye Logo + NVIDIA Name ONLY)
+      // -----------------------------------------------------------------------
+      function createNvidiaBrandingTextures() {
+        const size = 1024;
+        const colorCanvas = document.createElement("canvas");
+        colorCanvas.width = size;
+        colorCanvas.height = size;
+        const ctx = colorCanvas.getContext("2d");
+
+        const emissiveCanvas = document.createElement("canvas");
+        emissiveCanvas.width = size;
+        emissiveCanvas.height = size;
+        const ectx = emissiveCanvas.getContext("2d");
+
+        function drawBrand(c, greenCol, whiteCol, darkCutCol) {
+          c.clearRect(0, 0, size, size);
+
+          // --- 1. NVIDIA Eye Swirl Icon (Upper Center) ---
+          const cx = size * 0.5;
+          const cy = size * 0.34;
+          const boxW = 340;
+          const boxH = 300;
+          const left = cx - boxW * 0.5;
+          const top = cy - boxH * 0.5;
+
+          c.save();
+
+          // Right solid green rounded rectangle half (classic NVIDIA split box)
+          const splitX = cx - 22;
+          c.fillStyle = greenCol;
+          c.beginPath();
+          c.moveTo(splitX, top);
+          c.lineTo(left + boxW - 22, top);
+          c.quadraticCurveTo(left + boxW, top, left + boxW, top + 22);
+          c.lineTo(left + boxW, top + boxH - 22);
+          c.quadraticCurveTo(
+            left + boxW,
+            top + boxH,
+            left + boxW - 22,
+            top + boxH
+          );
+          c.lineTo(splitX, top + boxH);
+          c.closePath();
+          c.fill();
+
+          // Outer eye spiral arcs (left half green on dark, right half dark cutout on green)
+          // Spiral curves built smoothly around (cx - 10, cy + 8)
+          const ox = cx - 18;
+          const oy = cy + 8;
+
+          // Left-side green spiral strokes
+          c.lineCap = "round";
+          c.lineJoin = "round";
+          c.strokeStyle = greenCol;
+          c.lineWidth = 26;
+
+          // Outer left sweep
+          c.beginPath();
+          c.moveTo(splitX, oy - 116);
+          c.bezierCurveTo(ox - 125, oy - 112, ox - 165, oy - 22, ox - 154, oy + 44);
+          c.bezierCurveTo(ox - 138, oy + 110, ox - 68, oy + 122, splitX, oy + 112);
+          c.stroke();
+
+          // Middle left sweep
+          c.lineWidth = 22;
+          c.beginPath();
+          c.moveTo(splitX, oy - 64);
+          c.bezierCurveTo(ox - 78, oy - 64, ox - 106, oy - 10, ox - 95, oy + 36);
+          c.bezierCurveTo(ox - 82, oy + 76, ox - 36, oy + 82, splitX, oy + 74);
+          c.stroke();
+
+          // Inner left hook
+          c.lineWidth = 18;
+          c.beginPath();
+          c.moveTo(splitX, oy - 18);
+          c.bezierCurveTo(ox - 34, oy - 20, ox - 44, oy + 8, ox - 30, oy + 26);
+          c.bezierCurveTo(ox - 18, oy + 38, ox - 4, oy + 36, splitX + 4, oy + 30);
+          c.stroke();
+
+          // Right-side dark cutout spiral strokes inside the green block
+          c.strokeStyle = darkCutCol;
+          c.lineWidth = 26;
+          c.beginPath();
+          c.moveTo(splitX - 2, oy - 116);
+          c.bezierCurveTo(ox + 95, oy - 112, ox + 148, oy - 36, ox + 142, oy + 24);
+          c.bezierCurveTo(ox + 134, oy + 84, ox + 66, oy + 114, splitX - 2, oy + 112);
+          c.stroke();
+
+          c.lineWidth = 22;
+          c.beginPath();
+          c.moveTo(splitX - 2, oy - 64);
+          c.bezierCurveTo(ox + 56, oy - 62, ox + 92, oy - 14, ox + 86, oy + 24);
+          c.bezierCurveTo(ox + 78, oy + 62, ox + 36, oy + 76, splitX - 2, oy + 74);
+          c.stroke();
+
+          c.lineWidth = 18;
+          c.beginPath();
+          c.moveTo(splitX - 2, oy - 18);
+          c.bezierCurveTo(ox + 26, oy - 18, ox + 42, oy + 2, ox + 34, oy + 20);
+          c.bezierCurveTo(ox + 26, oy + 36, ox + 8, oy + 38, splitX - 2, oy + 32);
+          c.stroke();
+
+          // Central green pupil wedge
+          c.fillStyle = greenCol;
+          c.beginPath();
+          c.arc(splitX + 4, oy + 6, 13, 0, Math.PI * 2);
+          c.fill();
+
+          // --- 2. Iconic Geometric "nVIDIA" Wordmark Below Logo ---
+          const wy = size * 0.61;
+          const wh = 128;
+          const sw = 24; // stroke width
+          c.fillStyle = whiteCol;
+
+          // Letter positions across centered 640px span
+          const startX = 165;
+
+          // 'n' (iconic NVIDIA squared-top arch n)
+          {
+            const lx = startX;
+            const lw = 88;
+            c.beginPath();
+            c.moveTo(lx, wy + wh);
+            c.lineTo(lx, wy + 22);
+            c.quadraticCurveTo(lx, wy, lx + 24, wy);
+            c.lineTo(lx + lw - 24, wy);
+            c.quadraticCurveTo(lx + lw, wy, lx + lw, wy + 24);
+            c.lineTo(lx + lw, wy + wh);
+            c.lineTo(lx + lw - sw, wy + wh);
+            c.lineTo(lx + lw - sw, wy + sw + 6);
+            c.quadraticCurveTo(
+              lx + lw - sw,
+              wy + sw,
+              lx + lw - sw - 8,
+              wy + sw
+            );
+            c.lineTo(lx + sw + 8, wy + sw);
+            c.quadraticCurveTo(lx + sw, wy + sw, lx + sw, wy + sw + 6);
+            c.lineTo(lx + sw, wy + wh);
+            c.closePath();
+            c.fill();
+          }
+
+          // 'V'
+          {
+            const lx = startX + 104;
+            const lw = 96;
+            c.beginPath();
+            c.moveTo(lx, wy);
+            c.lineTo(lx + sw + 2, wy);
+            c.lineTo(lx + lw * 0.5, wy + wh - 24);
+            c.lineTo(lx + lw - sw - 2, wy);
+            c.lineTo(lx + lw, wy);
+            c.lineTo(lx + lw * 0.5 + 12, wy + wh);
+            c.lineTo(lx + lw * 0.5 - 12, wy + wh);
+            c.closePath();
+            c.fill();
+          }
+
+          // 'I'
+          {
+            const lx = startX + 216;
+            c.fillRect(lx, wy, sw, wh);
+          }
+
+          // 'D'
+          {
+            const lx = startX + 258;
+            const lw = 92;
+            c.beginPath();
+            c.moveTo(lx, wy);
+            c.lineTo(lx + lw - 34, wy);
+            c.quadraticCurveTo(lx + lw, wy, lx + lw, wy + 34);
+            c.lineTo(lx + lw, wy + wh - 34);
+            c.quadraticCurveTo(lx + lw, wy + wh, lx + lw - 34, wy + wh);
+            c.lineTo(lx, wy + wh);
+            c.closePath();
+            c.fill();
+
+            c.fillStyle = darkCutCol;
+            c.beginPath();
+            c.moveTo(lx + sw, wy + sw);
+            c.lineTo(lx + lw - sw - 14, wy + sw);
+            c.quadraticCurveTo(
+              lx + lw - sw,
+              wy + sw,
+              lx + lw - sw,
+              wy + sw + 18
+            );
+            c.lineTo(lx + lw - sw, wy + wh - sw - 18);
+            c.quadraticCurveTo(
+              lx + lw - sw,
+              wy + wh - sw,
+              lx + lw - sw - 14,
+              wy + wh - sw
+            );
+            c.lineTo(lx + sw, wy + wh - sw);
+            c.closePath();
+            c.fill();
+            c.fillStyle = whiteCol;
+          }
+
+          // 'I'
+          {
+            const lx = startX + 368;
+            c.fillRect(lx, wy, sw, wh);
+          }
+
+          // 'A'
+          {
+            const lx = startX + 408;
+            const lw = 98;
+            c.beginPath();
+            c.moveTo(lx + lw * 0.5 - 12, wy);
+            c.lineTo(lx + lw * 0.5 + 12, wy);
+            c.lineTo(lx + lw, wy + wh);
+            c.lineTo(lx + lw - sw - 2, wy + wh);
+            c.lineTo(lx + lw * 0.5, wy + 26);
+            c.lineTo(lx + sw + 2, wy + wh);
+            c.lineTo(lx, wy + wh);
+            c.closePath();
+            c.fill();
+
+            // Crossbar
+            c.fillRect(lx + 20, wy + wh * 0.62, lw - 40, 20);
+          }
+
+          c.restore();
+        }
+
+        drawBrand(ctx, "#46e000", "#eef2f6", "#1e2123");
+        drawBrand(ectx, "#46e000", "#eef2f6", "#000000");
+
+        const map = new THREE.CanvasTexture(colorCanvas);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = maxAniso;
+
+        const emissiveMap = new THREE.CanvasTexture(emissiveCanvas);
+        emissiveMap.colorSpace = THREE.SRGBColorSpace;
+        emissiveMap.anisotropy = maxAniso;
+
+        return { map, emissiveMap };
+      }
+      const nvidiaTex = createNvidiaBrandingTextures();
+
+      // Lightning Bolt Icon Texture for Bottom-Right Power Box (Deep Orange)
+      function createLightningIconTexture() {
+        const s = 512;
+        const c = document.createElement("canvas");
+        c.width = s;
+        c.height = s;
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, s, s);
+
+        // Soft deep orange halo
+        const grad = ctx.createRadialGradient(256, 256, 20, 256, 256, 190);
+        grad.addColorStop(0, "rgba(255, 105, 0, 0.58)");
+        grad.addColorStop(0.5, "rgba(220, 75, 0, 0.2)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, s, s);
+
+        // Sharp deep orange lightning bolt silhouette
+        ctx.fillStyle = "#ff8000";
+        ctx.beginPath();
+        ctx.moveTo(286, 68);
+        ctx.lineTo(148, 272);
+        ctx.lineTo(246, 272);
+        ctx.lineTo(214, 444);
+        ctx.lineTo(364, 224);
+        ctx.lineTo(264, 224);
+        ctx.closePath();
+        ctx.fill();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const boltIconTex = createLightningIconTexture();
+
+      // High-Density Light-Green Server Motherboard PCB Texture (Traces, Silkscreen, Component Names)
+      function createPcbTexture() {
+        const w = 2048;
+        const h = 1536;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+
+        // Classic light-medium vibrant server PCB green solder mask
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, "#389e5c");
+        grad.addColorStop(0.5, "#42ad67");
+        grad.addColorStop(1, "#2f8a4f");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle FR-4 fiberglass weave grain
+        ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
+        for (let y = 0; y < h; y += 8) {
+          ctx.fillRect(0, y, w, 2);
+        }
+        for (let x = 0; x < w; x += 8) {
+          ctx.fillRect(x, 0, 2, h);
+        }
+
+        // Copper-under-solder-mask power planes (brighter mint green)
+        ctx.fillStyle = "rgba(110, 224, 148, 0.28)";
+        ctx.fillRect(100, 175, w - 200, 140);
+        ctx.fillRect(100, 820, w - 200, 110);
+        ctx.fillRect(140, 1260, w - 280, 140);
+
+        // High-speed differential serpentine & parallel copper trace buses
+        ctx.strokeStyle = "rgba(135, 245, 170, 0.55)";
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 46; i++) {
+          const y = 350 + i * 11;
+          ctx.beginPath();
+          ctx.moveTo(120, y);
+          ctx.lineTo(w - 120, y);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(232, 194, 96, 0.58)";
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 4; i++) {
+          const sx = 304 + i * 480;
+          for (let t = -4; t <= 4; t++) {
+            ctx.beginPath();
+            ctx.moveTo(sx + t * 18, 86);
+            ctx.lineTo(sx + t * 18, 640);
+            ctx.lineTo(sx + t * 26, 860);
+            ctx.lineTo(sx + t * 26, 1380);
+            ctx.stroke();
+          }
+        }
+
+        // Gold vias & test pads (TP)
+        ctx.fillStyle = "#e6b84c";
+        for (let vx = 180; vx < w - 160; vx += 64) {
+          for (let vy = 160; vy < h - 140; vy += 96) {
+            ctx.beginPath();
+            ctx.arc(vx, vy, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 4 GPU BGA socket footprints + 2 Grace CPU footprints
+        ctx.strokeStyle = "rgba(242, 248, 244, 0.85)";
+        ctx.lineWidth = 4;
+        [304, 784, 1264, 1744].forEach((gx, idx) => {
+          ctx.strokeRect(gx - 172, 416, 344, 384);
+          ctx.fillStyle = "rgba(220, 178, 80, 0.25)";
+          ctx.fillRect(gx - 154, 434, 308, 348);
+          // Pin-1 white triangle
+          ctx.fillStyle = "#f4f8f5";
+          ctx.beginPath();
+          ctx.moveTo(gx - 172, 416);
+          ctx.lineTo(gx - 146, 416);
+          ctx.lineTo(gx - 172, 442);
+          ctx.closePath();
+          ctx.fill();
+          // Silkscreen GPU socket labels
+          ctx.font = "bold 26px monospace";
+          ctx.fillText(`U${idx + 1}  GB300-GPU${idx}`, gx - 140, 400);
+          ctx.font = "bold 18px monospace";
+          ctx.fillText("MICRON HBM3e", gx - 68, 822);
+        });
+
+        [544, 1504].forEach((cx, idx) => {
+          ctx.strokeStyle = "rgba(242, 248, 244, 0.85)";
+          ctx.strokeRect(cx - 150, 938, 300, 296);
+          ctx.fillStyle = "rgba(220, 178, 80, 0.24)";
+          ctx.fillRect(cx - 134, 954, 268, 264);
+          ctx.fillStyle = "#f4f8f5";
+          ctx.beginPath();
+          ctx.moveTo(cx - 150, 938);
+          ctx.lineTo(cx - 126, 938);
+          ctx.lineTo(cx - 150, 962);
+          ctx.closePath();
+          ctx.fill();
+          ctx.font = "bold 25px monospace";
+          ctx.fillText(`CPU${idx}  GRACE`, cx - 104, 922);
+          ctx.font = "bold 17px monospace";
+          ctx.fillText("MICRON LPDDR5X", cx - 76, 1258);
+        });
+
+        // White silkscreen outlines for VRMs, retimers, BMC, capacitors & test points
+        ctx.strokeStyle = "rgba(242, 248, 244, 0.75)";
+        ctx.lineWidth = 2.5;
+        ctx.fillStyle = "#f4f8f5";
+        ctx.font = "bold 19px monospace";
+        ctx.fillText("NVIDIA P5120 GB300-NVL72 REV A2", 110, 1478);
+        ctx.fillText("54V_DC_BUS", 880, 1478);
+        ctx.fillText("CDU_SUPPLY", 1110, 1442);
+        ctx.fillText("CDU_RETURN", 1270, 1442);
+        ctx.fillText("NVLINK_5  OSFP_BACKPLANE  J1-J12", 780, 128);
+        ctx.fillText("BMC_CTRL", 954, 1085);
+        ctx.fillText("CLK_100M", 954, 1212);
+        ctx.fillText("PCIE_GEN6", 126, 960);
+        ctx.fillText("VR_PHASE_0..8", 220, 326);
+        ctx.fillText("VR_PHASE_9..17", 1180, 326);
+
+        // Component reference designators & polarity marks
+        ctx.font = "bold 15px monospace";
+        for (let i = 0; i < 12; i++) {
+          ctx.fillText(`J${i + 1}`, 210 + i * 144, 162);
+        }
+        for (let i = 0; i < 16; i++) {
+          ctx.fillText(`+C${101 + i}`, 136 + i * 114, 878);
+          ctx.fillText(`+C${201 + i}`, 136 + i * 114, 1344);
+        }
+        for (let g = 0; g < 4; g++) {
+          ctx.fillText(`L${g * 9 + 1}-L${g * 9 + 9}`, 248 + g * 480, 260);
+        }
+
+        // Fiducials, silkscreen QR/barcode badge & copper mounting hole rings
+        ctx.fillStyle = "#f4f8f5";
+        ctx.fillRect(1560, 1420, 180, 56);
+        ctx.fillStyle = "#18241d";
+        for (let bx = 1568; bx < 1732; bx += 8) {
+          if ((bx * 3) % 16 < 10) ctx.fillRect(bx, 1428, 4, 40);
+        }
+
+        [
+          [74, 74],
+          [w - 74, 74],
+          [74, h - 74],
+          [w - 74, h - 74],
+          [w * 0.5, 74],
+          [w * 0.5, h - 74],
+        ].forEach(([mx, my]) => {
+          ctx.fillStyle = "#e6b84c";
+          ctx.beginPath();
+          ctx.arc(mx, my, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#1e2a22";
+          ctx.beginPath();
+          ctx.arc(mx, my, 11, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Gold PCIe / NVLink edge fingers along rear edge
+        ctx.fillStyle = "#e6b84c";
+        for (let fx = 160; fx < w - 160; fx += 24) {
+          if (fx % 192 < 144) ctx.fillRect(fx, 16, 12, 54);
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const pcbTex = createPcbTexture();
+
+      // GPU Silicon Die Texture with "NVIDIA" Branding & Lithography Pattern
+      function createGpuDieTexture() {
+        const s = 512;
+        const c = document.createElement("canvas");
+        c.width = s;
+        c.height = s;
+        const ctx = c.getContext("2d");
+
+        const grad = ctx.createLinearGradient(0, 0, s, s);
+        grad.addColorStop(0, "#121a26");
+        grad.addColorStop(0.5, "#1b2636");
+        grad.addColorStop(1, "#0e141e");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, s, s);
+
+        // Subtle silicon micro-architecture grid
+        ctx.strokeStyle = "rgba(85, 138, 195, 0.25)";
+        ctx.lineWidth = 2;
+        for (let x = 28; x < s - 28; x += 36) {
+          ctx.strokeRect(x, 28, 28, s - 56);
+        }
+        ctx.strokeStyle = "rgba(180, 215, 255, 0.3)";
+        ctx.strokeRect(18, 18, s - 36, s - 36);
+
+        // Crisp laser-etched NVIDIA text & chip ID on the die
+        ctx.fillStyle = "#eef4fa";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 92px sans-serif";
+        ctx.fillText("NVIDIA", s * 0.5, s * 0.44);
+        ctx.fillStyle = "#78eb38";
+        ctx.font = "bold 46px monospace";
+        ctx.fillText("GB300", s * 0.5, s * 0.64);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const gpuDieTex = createGpuDieTexture();
+
+      // Grace CPU Brushed Metallic IHS Lid Texture with "NVIDIA GRACE" Marking
+      function createCpuIhsTexture() {
+        const s = 512;
+        const c = document.createElement("canvas");
+        c.width = s;
+        c.height = s;
+        const ctx = c.getContext("2d");
+
+        const grad = ctx.createLinearGradient(0, 0, s, s);
+        grad.addColorStop(0, "#d4dce4");
+        grad.addColorStop(0.5, "#b8c2cc");
+        grad.addColorStop(1, "#cad3dc");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, s, s);
+
+        for (let y = 0; y < s; y += 2) {
+          ctx.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)";
+          ctx.fillRect(0, y, s, 1);
+        }
+
+        // Etched border & pin-1 triangle
+        ctx.strokeStyle = "#5a636e";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(24, 24, s - 48, s - 48);
+        ctx.fillStyle = "#3a4048";
+        ctx.beginPath();
+        ctx.moveTo(36, 36);
+        ctx.lineTo(86, 36);
+        ctx.lineTo(36, 86);
+        ctx.closePath();
+        ctx.fill();
+
+        // Laser-etched NVIDIA branding on CPU lid
+        ctx.fillStyle = "#181d22";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 78px sans-serif";
+        ctx.fillText("NVIDIA", s * 0.5, s * 0.42);
+        ctx.font = "bold 44px monospace";
+        ctx.fillText("GRACE", s * 0.5, s * 0.61);
+        ctx.font = "bold 24px monospace";
+        ctx.fillStyle = "#3c444d";
+        ctx.fillText("ARM-V9  96C", s * 0.5, s * 0.76);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const cpuIhsTex = createCpuIhsTexture();
+
+      // Surface-Mount Epoxy IC Chip Texture (NVIDIA NVLINK / BMC & MICRON Memory Markings)
+      function createIcChipTexture(line1, line2 = "", cw = 256, ch = 256, bg = "#1c1f24") {
+        const c = document.createElement("canvas");
+        c.width = cw;
+        c.height = ch;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.strokeStyle = "#3a424d";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(8, 8, cw - 16, ch - 16);
+
+        // Pin-1 circle
+        ctx.fillStyle = "#c9d2dc";
+        ctx.beginPath();
+        ctx.arc(32, 32, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#eef4fa";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const f1 = Math.round(cw * 0.165);
+        const f2 = Math.round(cw * 0.115);
+        ctx.font = `bold ${f1}px sans-serif`;
+        ctx.fillText(line1, cw * 0.5, line2 ? ch * 0.43 : ch * 0.52);
+        if (line2) {
+          ctx.fillStyle = "#9fb0c4";
+          ctx.font = `bold ${f2}px monospace`;
+          ctx.fillText(line2, cw * 0.5, ch * 0.66);
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const icNvlinkTex = createIcChipTexture("NVIDIA", "NVLINK");
+      const icBmcTex = createIcChipTexture("NVIDIA", "BMC");
+      const icDramTex = createIcChipTexture("MICRON", "LPDDR5X", 256, 384);
+      const icHbmTex = createIcChipTexture("MICRON", "HBM3e", 256, 256, "#222933");
+
+      // Clean Unbranded CNC-Machined Copper Liquid Cold Plate Texture (No Text/Branding)
+      function createCopperPlateTexture() {
+        const s = 512;
+        const c = document.createElement("canvas");
+        c.width = s;
+        c.height = s;
+        const ctx = c.getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, s, s);
+        grad.addColorStop(0, "#ca7a40");
+        grad.addColorStop(0.5, "#ba6d34");
+        grad.addColorStop(1, "#c8793e");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, s, s);
+
+        // Subtle brushed CNC copper micro-grain
+        for (let y = 0; y < s; y += 3) {
+          ctx.fillStyle = y % 6 === 0 ? "rgba(255,220,185,0.06)" : "rgba(60,28,8,0.05)";
+          ctx.fillRect(0, y, s, 1);
+        }
+
+        // Recessed perimeter O-ring channel & subtle internal cooling ribs
+        ctx.strokeStyle = "#8a4b1e";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(22, 22, s - 44, s - 44);
+        ctx.strokeStyle = "rgba(110, 56, 20, 0.32)";
+        ctx.lineWidth = 3;
+        for (let x = 96; x <= s - 96; x += 64) {
+          ctx.beginPath();
+          ctx.moveTo(x, 64);
+          ctx.lineTo(x, s - 64);
+          ctx.stroke();
+        }
+
+        // 4 corner stainless mounting screws
+        [
+          [48, 48],
+          [s - 48, 48],
+          [48, s - 48],
+          [s - 48, s - 48],
+        ].forEach(([bx, by]) => {
+          ctx.fillStyle = "#b8c0c8";
+          ctx.beginPath();
+          ctx.arc(bx, by, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#50575e";
+          ctx.beginPath();
+          ctx.arc(bx, by, 6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const copperPlateTex = createCopperPlateTexture();
+
+      // Assembly animation registries
+      const rackAnimItems = [];
+      const rearAnimItems = [];
+      const rearWireAnims = [];
+      const feederWireAnims = [];
+      const waterAnimItems = [];
+      const waterCollarAnims = [];
+      const waterTubeAnims = [];
+      const electricAnimItems = [];
+      const electricClampAnims = [];
+      const electricTubeAnims = [];
+
+      function regAnim(list, obj, ox, oy, oz, start, end) {
+        const restPos = obj.position.clone();
+        list.push({ obj, restPos, ox, oy, oz, start, end });
+        return obj;
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. Shared PBR Materials
+      // -----------------------------------------------------------------------
+      const matChassisDark = new THREE.MeshStandardMaterial({
+        color: 0x222528,
+        roughness: 0.48,
+        metalness: 0.42,
+        bumpMap: brushedBump,
+        bumpScale: 0.0018,
+      });
+
+      const matChassisPanel = new THREE.MeshStandardMaterial({
+        color: 0x1c1f21,
+        roughness: 0.52,
+        metalness: 0.32,
+        bumpMap: brushedBump,
+        bumpScale: 0.0012,
+      });
+
+      const matGunmetal = new THREE.MeshStandardMaterial({
+        color: 0x353a3f,
+        roughness: 0.38,
+        metalness: 0.72,
+      });
+
+      const matBrushedSteel = new THREE.MeshPhysicalMaterial({
+        color: 0xbec6ce,
+        roughness: 0.22,
+        metalness: 0.92,
+        anisotropy: 0.6,
+        bumpMap: brushedBump,
+        bumpScale: 0.001,
+      });
+
+      const matAnodizedGreen = new THREE.MeshStandardMaterial({
+        color: 0x4ca800,
+        roughness: 0.38,
+        metalness: 0.25,
+        emissive: 0x1a4200,
+        emissiveIntensity: 0.35,
+      });
+
+      const matNeonGreen = new THREE.MeshStandardMaterial({
+        color: 0x000000,
+        emissive: 0x39e600,
+        emissiveIntensity: 1.35,
+        roughness: 0.35,
+        metalness: 0.0,
+      });
+
+      const matNeonGreenSoft = new THREE.MeshStandardMaterial({
+        color: 0x000000,
+        emissive: 0x2ec400,
+        emissiveIntensity: 1.05,
+        roughness: 0.35,
+        metalness: 0.0,
+      });
+
+      const matWaterGlass = new THREE.MeshPhysicalMaterial({
+        color: 0xb6ebff,
+        roughness: 0.06,
+        metalness: 0.04,
+        transmission: isSoftwareGl ? 0 : 0.78,
+        transparent: true,
+        opacity: isSoftwareGl ? 0.22 : 0.26,
+        ior: 1.48,
+        thickness: 0.06,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        depthWrite: false,
+      });
+
+      const matAmberGlass = new THREE.MeshPhysicalMaterial({
+        color: 0xff6a00,
+        roughness: 0.1,
+        metalness: 0.08,
+        transmission: isSoftwareGl ? 0 : 0.68,
+        transparent: true,
+        opacity: isSoftwareGl ? 0.32 : 0.42,
+        ior: 1.5,
+        thickness: 0.08,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        emissive: 0x551800,
+        emissiveIntensity: 0.25,
+        depthWrite: false,
+      });
+
+      // Helper for beveled extruded blocks (clean subtle low-poly chamfer look)
+      function createBeveledBox(w, h, d, bevel = 0.008) {
+        const hw = w * 0.5 - bevel;
+        const hh = d * 0.5 - bevel;
+        const shape = new THREE.Shape();
+        shape.moveTo(-hw, -hh);
+        shape.lineTo(hw, -hh);
+        shape.lineTo(hw, hh);
+        shape.lineTo(-hw, hh);
+        shape.closePath();
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: h - bevel * 2,
+          bevelEnabled: true,
+          bevelThickness: bevel,
+          bevelSize: bevel,
+          bevelSegments: 1,
+        });
+        geo.rotateX(-Math.PI / 2);
+        geo.translate(0, bevel, 0);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. Root Diorama Assembly (Compact Plinth Base Only — No Huge Floor)
+      // -----------------------------------------------------------------------
+      const diorama = new THREE.Group();
+      scene.add(diorama);
+
+      // === A. Compact Stepped Beveled Plinth Base ===
+      const plinthGroup = new THREE.Group();
+      diorama.add(plinthGroup);
+
+      const lowerSkirt = new THREE.Mesh(
+        createBeveledBox(1.34, 0.044, 1.1, 0.008),
+        matChassisDark
+      );
+      lowerSkirt.castShadow = !isSoftwareGl;
+      lowerSkirt.receiveShadow = !isSoftwareGl;
+      plinthGroup.add(lowerSkirt);
+
+      const plinthLedStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(1.305, 0.014, 1.065),
+        matNeonGreen
+      );
+      plinthLedStrip.position.y = 0.05;
+      plinthGroup.add(plinthLedStrip);
+
+      const upperDeck = new THREE.Mesh(
+        createBeveledBox(1.32, 0.05, 1.08, 0.009),
+        matChassisPanel
+      );
+      upperDeck.position.y = 0.056;
+      upperDeck.castShadow = !isSoftwareGl;
+      upperDeck.receiveShadow = !isSoftwareGl;
+      plinthGroup.add(upperDeck);
+
+      const rightDockBase = new THREE.Mesh(
+        createBeveledBox(0.14, 0.036, 0.2, 0.005),
+        matChassisDark
+      );
+      rightDockBase.position.set(0.45, 0.105, 0.05);
+      rightDockBase.castShadow = !isSoftwareGl;
+      rightDockBase.receiveShadow = !isSoftwareGl;
+      plinthGroup.add(rightDockBase);
+
+      for (let i = 0; i < 3; i++) {
+        const portTab = new THREE.Mesh(
+          new THREE.BoxGeometry(0.024, 0.018, 0.034),
+          matGunmetal
+        );
+        portTab.position.set(0.52, 0.122, -0.005 + i * 0.052);
+        plinthGroup.add(portTab);
+      }
+
+      // === B. Main NVIDIA GB300 NVL72 Server Rack (0.60m W x 2.0m H x 0.75m L) ===
+      const rackGroup = new THREE.Group();
+      // Rack sits on 4 heavy leveling feet above y = 0.105 plinth deck
+      const RACK_W = 0.6;
+      const RACK_H = 2.0;
+      const RACK_L = 0.75;
+      const RACK_BASE_Y = 0.132;
+      diorama.add(rackGroup);
+
+      // 4 Mounting Feet
+      const footGeo = createBeveledBox(0.085, 0.032, 0.085, 0.005);
+      [
+        [-0.24, -0.31],
+        [0.24, -0.31],
+        [-0.24, 0.31],
+        [0.24, 0.31],
+      ].forEach(([fx, fz], idx) => {
+        const foot = new THREE.Mesh(footGeo, matGunmetal);
+        foot.position.set(fx, 0.105, fz);
+        foot.castShadow = !isSoftwareGl;
+        rackGroup.add(foot);
+        regAnim(rackAnimItems, foot, 0, 0.16, 0, 6.2 + idx * 0.06, 6.65 + idx * 0.06);
+      });
+
+      // Core Rack Body Shell (left wall, right wall, rear wall, top/bottom plates)
+      const wallThick = 0.032;
+      const leftWall = new THREE.Mesh(
+        new THREE.BoxGeometry(wallThick, RACK_H, RACK_L),
+        matChassisDark
+      );
+      leftWall.position.set(-RACK_W * 0.5 + wallThick * 0.5, RACK_BASE_Y + RACK_H * 0.5, 0);
+      leftWall.castShadow = !isSoftwareGl;
+      leftWall.receiveShadow = !isSoftwareGl;
+      rackGroup.add(leftWall);
+      regAnim(rackAnimItems, leftWall, -0.42, 0.05, 0, 6.45, 7.25);
+
+      const rightWall = new THREE.Mesh(
+        new THREE.BoxGeometry(wallThick, RACK_H, RACK_L),
+        matChassisPanel
+      );
+      rightWall.position.set(RACK_W * 0.5 - wallThick * 0.5, RACK_BASE_Y + RACK_H * 0.5, 0);
+      rightWall.castShadow = !isSoftwareGl;
+      rightWall.receiveShadow = !isSoftwareGl;
+      rackGroup.add(rightWall);
+      regAnim(rackAnimItems, rightWall, 0.42, 0.05, 0, 6.5, 7.3);
+
+      const backWall = new THREE.Mesh(
+        new THREE.BoxGeometry(RACK_W - 0.01, RACK_H, 0.045),
+        matChassisDark
+      );
+      backWall.position.set(0, RACK_BASE_Y + RACK_H * 0.5, -RACK_L * 0.5 + 0.0225);
+      backWall.castShadow = !isSoftwareGl;
+      backWall.receiveShadow = !isSoftwareGl;
+      rackGroup.add(backWall);
+      regAnim(rackAnimItems, backWall, 0, 0.08, -0.4, 6.4, 7.2);
+
+      // === Rear Backplane: Manifolds, Busbars, PDUs, Ports & Real Connection Wires ===
+      const rearGroup = new THREE.Group();
+      rackGroup.add(rearGroup);
+
+      const _mat4 = new THREE.Matrix4();
+      const _quat = new THREE.Quaternion();
+      const _vec3 = new THREE.Vector3();
+      const _scale = new THREE.Vector3(1, 1, 1);
+
+      const matCopper = new THREE.MeshStandardMaterial({
+        color: 0xb86d35,
+        roughness: 0.28,
+        metalness: 0.88,
+      });
+
+      const matCableDark = new THREE.MeshStandardMaterial({
+        color: 0x16181b,
+        roughness: 0.62,
+        metalness: 0.12,
+      });
+
+      const matCableSlate = new THREE.MeshStandardMaterial({
+        color: 0x3b424c,
+        roughness: 0.55,
+        metalness: 0.22,
+      });
+
+      const matCableBlue = new THREE.MeshStandardMaterial({
+        color: 0x0b5ed7,
+        roughness: 0.45,
+        metalness: 0.15,
+      });
+
+      const matCableOrange = new THREE.MeshStandardMaterial({
+        color: 0xe65c00,
+        roughness: 0.44,
+        metalness: 0.15,
+      });
+
+      const matCableGreen = new THREE.MeshStandardMaterial({
+        color: 0x2eb800,
+        roughness: 0.42,
+        metalness: 0.15,
+      });
+
+      // Rear Left & Right Structural Frame Rails
+      [-0.282, 0.282].forEach((rx, idx) => {
+        const rail = new THREE.Mesh(
+          createBeveledBox(0.036, RACK_H - 0.02, 0.038, 0.004),
+          matChassisDark
+        );
+        rail.position.set(rx, RACK_BASE_Y + 0.01, -RACK_L * 0.5 - 0.008);
+        rail.castShadow = !isSoftwareGl;
+        rearGroup.add(rail);
+        regAnim(rearAnimItems, rail, idx === 0 ? -0.15 : 0.15, 0, -0.25, 13.15, 13.85);
+      });
+
+      // Recessed Rear Backplane Frame + 21 Rear Tray Bulkheads & Exhaust Fans
+      const backMeshFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(0.52, 1.88, 0.014),
+        new THREE.MeshStandardMaterial({
+          color: 0x121417,
+          roughness: 0.65,
+          metalness: 0.35,
+        })
+      );
+      backMeshFrame.position.set(0, RACK_BASE_Y + 1.0, -RACK_L * 0.5 - 0.002);
+      rearGroup.add(backMeshFrame);
+      regAnim(rearAnimItems, backMeshFrame, 0, 0, -0.22, 13.15, 13.85);
+
+      // Vertical Rear Cooling Manifolds (Supply & Return Headers)
+      const supplyManifold = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.016, 0.016, 1.88, 10),
+        matBrushedSteel
+      );
+      supplyManifold.position.set(-0.235, RACK_BASE_Y + 1.0, -RACK_L * 0.5 - 0.025);
+      rearGroup.add(supplyManifold);
+      regAnim(rearAnimItems, supplyManifold, -0.18, 0, -0.25, 13.45, 14.15);
+
+      const returnManifold = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.016, 0.016, 1.88, 10),
+        matGunmetal
+      );
+      returnManifold.position.set(0.235, RACK_BASE_Y + 1.0, -RACK_L * 0.5 - 0.025);
+      rearGroup.add(returnManifold);
+      regAnim(rearAnimItems, returnManifold, 0.18, 0, -0.25, 13.5, 14.2);
+
+      // Dual Vertical Copper Power Busbars + Rear PDU Strip
+      [-0.16, 0.16].forEach((bx, idx) => {
+        const busbar = new THREE.Mesh(
+          new THREE.BoxGeometry(0.014, 1.84, 0.012),
+          matCopper
+        );
+        busbar.position.set(bx, RACK_BASE_Y + 1.0, -RACK_L * 0.5 - 0.014);
+        rearGroup.add(busbar);
+        regAnim(rearAnimItems, busbar, 0, 0, -0.26, 13.35 + idx * 0.06, 14.0 + idx * 0.06);
+      });
+
+      const pduStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(0.028, 1.84, 0.022),
+        matChassisPanel
+      );
+      pduStrip.position.set(0.196, RACK_BASE_Y + 1.0, -RACK_L * 0.5 - 0.02);
+      rearGroup.add(pduStrip);
+      regAnim(rearAnimItems, pduStrip, 0.12, 0, -0.28, 13.55, 14.25);
+
+      // Rear Tray Bulkheads, OSFP Transceiver Cages, Manifold Fittings & Exhaust Louvers
+      const rearBulkheads = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.48, 0.072, 0.016),
+        matChassisPanel,
+        21
+      );
+      const osfpCages = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.036, 0.018, 0.024),
+        matBrushedSteel,
+        42
+      );
+      const rearManifoldCouplers = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.008, 0.008, 0.028, 8),
+        matBrushedSteel,
+        42
+      );
+      const rearStatusLeds = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.008, 0.006, 0.008),
+        matNeonGreen,
+        21
+      );
+
+      for (let i = 0; i < 21; i++) {
+        const ty = RACK_BASE_Y + 0.092 + i * 0.0865;
+        _quat.identity();
+        _vec3.set(0, ty, -RACK_L * 0.5 - 0.008);
+        _mat4.compose(_vec3, _quat, _scale);
+        rearBulkheads.setMatrixAt(i, _mat4);
+
+        // Dual OSFP / QSFP transceiver cages per tray
+        _vec3.set(-0.075, ty + 0.008, -RACK_L * 0.5 - 0.02);
+        _mat4.compose(_vec3, _quat, _scale);
+        osfpCages.setMatrixAt(i * 2, _mat4);
+
+        _vec3.set(0.065, ty - 0.006, -RACK_L * 0.5 - 0.02);
+        _mat4.compose(_vec3, _quat, _scale);
+        osfpCages.setMatrixAt(i * 2 + 1, _mat4);
+
+        // Quick-disconnect manifold branches left & right
+        _quat.setFromEuler(new THREE.Euler(0, 0, Math.PI / 2));
+        _vec3.set(-0.22, ty, -RACK_L * 0.5 - 0.024);
+        _mat4.compose(_vec3, _quat, _scale);
+        rearManifoldCouplers.setMatrixAt(i * 2, _mat4);
+
+        _vec3.set(0.22, ty, -RACK_L * 0.5 - 0.024);
+        _mat4.compose(_vec3, _quat, _scale);
+        rearManifoldCouplers.setMatrixAt(i * 2 + 1, _mat4);
+
+        // Tiny rear tray status LED
+        _quat.identity();
+        _vec3.set(-0.188, ty + 0.015, -RACK_L * 0.5 - 0.016);
+        _mat4.compose(_vec3, _quat, _scale);
+        rearStatusLeds.setMatrixAt(i, _mat4);
+      }
+      [rearBulkheads, osfpCages, rearManifoldCouplers, rearStatusLeds].forEach(
+        (im, idx) => {
+          im.instanceMatrix.needsUpdate = true;
+          im.computeBoundingSphere();
+          rearGroup.add(im);
+          regAnim(rearAnimItems, im, 0, 0, -0.24, 13.7 + idx * 0.14, 14.4 + idx * 0.14);
+        }
+      );
+
+      // Horizontal Cable Management Combs across the Rear Spine
+      [0.35, 0.72, 1.1, 1.48, 1.85].forEach((cy, idx) => {
+        const comb = new THREE.Mesh(
+          new THREE.BoxGeometry(0.31, 0.016, 0.032),
+          matGunmetal
+        );
+        comb.position.set(0, RACK_BASE_Y + cy - 0.13, -RACK_L * 0.5 - 0.034);
+        rearGroup.add(comb);
+        regAnim(rearAnimItems, comb, 0, 0, -0.26, 14.1 + idx * 0.06, 14.65 + idx * 0.06);
+      });
+
+      // Bottom-Rear Power Shelf PSU Modules
+      for (let p = 0; p < 4; p++) {
+        const psu = new THREE.Mesh(
+          new THREE.BoxGeometry(0.098, 0.072, 0.032),
+          matGunmetal
+        );
+        psu.position.set(-0.165 + p * 0.11, RACK_BASE_Y + 0.095, -RACK_L * 0.5 - 0.016);
+        rearGroup.add(psu);
+        regAnim(rearAnimItems, psu, 0, 0, -0.24, 13.85 + p * 0.07, 14.4 + p * 0.07);
+      }
+
+      // Batched Procedural Rear Connection Wires & NVLink Cable Harnesses
+      const darkWireGeos = [];
+      const slateWireGeos = [];
+      const blueWireGeos = [];
+      const orangeWireGeos = [];
+      const greenWireGeos = [];
+
+      function addRearWire(targetArr, pts, radius = 0.0052, tubularSegs = 22) {
+        const curve = new THREE.CatmullRomCurve3(pts);
+        targetArr.push(new THREE.TubeGeometry(curve, tubularSegs, radius, 6, false));
+      }
+
+      const rearZ = -RACK_L * 0.5 - 0.018;
+
+      // 1. High-Speed NVLink Interconnect Loops between Compute & Switch Trays
+      for (let i = 0; i < 18; i++) {
+        const yA = RACK_BASE_Y + 0.13 + i * 0.095;
+        const yB = RACK_BASE_Y + 0.13 + ((i + 3) % 19) * 0.092;
+        const xOff = -0.105 + ((i * 5) % 7) * 0.034;
+        const archOut = 0.038 + (i % 4) * 0.011;
+
+        addRearWire(
+          i % 2 === 0 ? darkWireGeos : slateWireGeos,
+          [
+            new THREE.Vector3(xOff, yA, rearZ),
+            new THREE.Vector3(xOff - 0.018, (yA + yB) * 0.5 - 0.02, rearZ - archOut),
+            new THREE.Vector3(xOff + 0.015, (yA + yB) * 0.5 + 0.02, rearZ - archOut),
+            new THREE.Vector3(xOff + 0.006, yB, rearZ),
+          ],
+          0.0055,
+          20
+        );
+      }
+
+      // 2. Vertical Trunk Bundles & Optical Fiber Patch Uplinks (Green & Blue)
+      for (let k = 0; k < 12; k++) {
+        const yStart = RACK_BASE_Y + 0.18 + k * 0.15;
+        const yEnd = RACK_BASE_Y + 0.12 + ((k + 5) % 12) * 0.14;
+        const sx = -0.07 + (k % 5) * 0.035;
+        addRearWire(
+          k % 3 === 0 ? greenWireGeos : blueWireGeos,
+          [
+            new THREE.Vector3(sx, yStart, rearZ - 0.004),
+            new THREE.Vector3(sx - 0.026, yStart - 0.04, rearZ - 0.045),
+            new THREE.Vector3(sx + 0.022, yEnd + 0.04, rearZ - 0.045),
+            new THREE.Vector3(sx + 0.01, yEnd, rearZ - 0.004),
+          ],
+          0.0038,
+          20
+        );
+      }
+
+      // 3. Rear PDU Power Jumper Wires into Each Shelf
+      for (let i = 0; i < 16; i++) {
+        const ty = RACK_BASE_Y + 0.16 + i * 0.112;
+        addRearWire(
+          i % 4 === 0 ? orangeWireGeos : darkWireGeos,
+          [
+            new THREE.Vector3(0.192, ty - 0.02, rearZ - 0.012),
+            new THREE.Vector3(0.145, ty - 0.01, rearZ - 0.042),
+            new THREE.Vector3(0.085, ty, rearZ - 0.006),
+          ],
+          0.0046,
+          14
+        );
+      }
+
+      // 4. Liquid Cooling Branch Hoses (Manifold -> Rear Tray Couplers)
+      for (let i = 0; i < 16; i++) {
+        const ty = RACK_BASE_Y + 0.12 + i * 0.115;
+        addRearWire(
+          blueWireGeos,
+          [
+            new THREE.Vector3(-0.235, ty, rearZ - 0.01),
+            new THREE.Vector3(-0.208, ty + 0.012, rearZ - 0.036),
+            new THREE.Vector3(-0.172, ty, rearZ - 0.006),
+          ],
+          0.0048,
+          12
+        );
+      }
+
+      // 5. Heavy Armored Power Feeder Wires (assembled in Stage 4 with bottom-right power box)
+      const feederDarkGeos = [];
+      const feederOrangeGeos = [];
+      for (let c = 0; c < 3; c++) {
+        addRearWire(
+          c === 1 ? feederOrangeGeos : feederDarkGeos,
+          [
+            new THREE.Vector3(0.36, 0.18 + c * 0.045, -0.22),
+            new THREE.Vector3(0.29, 0.16 + c * 0.035, -0.39),
+            new THREE.Vector3(0.18 + c * 0.012, 0.21 + c * 0.04, rearZ - 0.025),
+            new THREE.Vector3(0.1 + c * 0.025, 0.22 + c * 0.05, rearZ - 0.004),
+          ],
+          0.009,
+          24
+        );
+      }
+
+      [
+        [darkWireGeos, matCableDark, 14.8, 16.5],
+        [slateWireGeos, matCableSlate, 15.0, 16.65],
+        [blueWireGeos, matCableBlue, 15.2, 16.95],
+        [orangeWireGeos, matCableOrange, 15.4, 17.1],
+        [greenWireGeos, matCableGreen, 15.5, 17.25],
+      ].forEach(([geos, mat, t0, t1]) => {
+        if (geos.length > 0) {
+          const merged = mergeGeometries(geos, false);
+          geos.forEach((g) => g.dispose());
+          const wireMesh = new THREE.Mesh(merged, mat);
+          wireMesh.castShadow = !isSoftwareGl;
+          rearGroup.add(wireMesh);
+          rearWireAnims.push({
+            mesh: wireMesh,
+            totalIndices: merged.index.count,
+            start: t0,
+            end: t1,
+          });
+        }
+      });
+
+      [
+        [feederDarkGeos, matCableDark, 19.65, 20.45],
+        [feederOrangeGeos, matCableOrange, 19.75, 20.55],
+      ].forEach(([geos, mat, t0, t1]) => {
+        if (geos.length > 0) {
+          const merged = mergeGeometries(geos, false);
+          geos.forEach((g) => g.dispose());
+          const wireMesh = new THREE.Mesh(merged, mat);
+          wireMesh.castShadow = !isSoftwareGl;
+          rearGroup.add(wireMesh);
+          feederWireAnims.push({
+            mesh: wireMesh,
+            totalIndices: merged.index.count,
+            start: t0,
+            end: t1,
+          });
+        }
+      });
+
+      // Top & Bottom Horizontal Frame Headers
+      const bottomHeader = new THREE.Mesh(
+        new THREE.BoxGeometry(RACK_W, 0.055, RACK_L),
+        matChassisDark
+      );
+      bottomHeader.position.set(0, RACK_BASE_Y + 0.0275, 0);
+      rackGroup.add(bottomHeader);
+      regAnim(rackAnimItems, bottomHeader, 0, 0.25, 0, 6.25, 6.85);
+
+      const topHeader = new THREE.Mesh(
+        createBeveledBox(RACK_W + 0.014, 0.068, RACK_L + 0.014, 0.008),
+        matChassisDark
+      );
+      topHeader.position.set(0, RACK_BASE_Y + RACK_H - 0.058, 0);
+      topHeader.castShadow = !isSoftwareGl;
+      topHeader.receiveShadow = !isSoftwareGl;
+      rackGroup.add(topHeader);
+      regAnim(rackAnimItems, topHeader, 0, 0.45, 0, 6.8, 7.6);
+
+      // Front Left & Right Vertical Bezel Pillars
+      const frontPillarGeo = createBeveledBox(0.036, RACK_H - 0.02, 0.044, 0.004);
+      const frontPillarL = new THREE.Mesh(frontPillarGeo, matChassisDark);
+      frontPillarL.position.set(-0.282, RACK_BASE_Y + 0.01, 0.356);
+      rackGroup.add(frontPillarL);
+      regAnim(rackAnimItems, frontPillarL, -0.22, 0, 0.32, 6.7, 7.45);
+
+      const frontPillarR = new THREE.Mesh(frontPillarGeo, matChassisDark);
+      frontPillarR.position.set(0.282, RACK_BASE_Y + 0.01, 0.356);
+      rackGroup.add(frontPillarR);
+      regAnim(rackAnimItems, frontPillarR, 0.22, 0, 0.32, 6.75, 7.5);
+
+      // Top Roof Manifold Bridge Assembly (Left Octagonal Elbow + Green Beam + Right Junction)
+      const topManifoldL = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.052, 0.052, 0.11, 8),
+        matGunmetal
+      );
+      topManifoldL.rotation.z = Math.PI / 2;
+      topManifoldL.position.set(-0.19, RACK_BASE_Y + RACK_H + 0.038, 0.23);
+      topManifoldL.castShadow = !isSoftwareGl;
+      rackGroup.add(topManifoldL);
+      regAnim(rackAnimItems, topManifoldL, -0.15, 0.35, 0, 7.1, 7.8);
+
+      const topManifoldBracket = new THREE.Mesh(
+        createBeveledBox(0.11, 0.075, 0.13, 0.008),
+        matChassisDark
+      );
+      topManifoldBracket.position.set(-0.12, RACK_BASE_Y + RACK_H + 0.002, 0.22);
+      rackGroup.add(topManifoldBracket);
+      regAnim(rackAnimItems, topManifoldBracket, 0, 0.32, 0, 7.05, 7.75);
+
+      // Bright Lime-Green Top Cooling/Bus Bridge Beam
+      const topGreenBeam = new THREE.Mesh(
+        createBeveledBox(0.16, 0.052, 0.44, 0.005),
+        matAnodizedGreen
+      );
+      topGreenBeam.position.set(0.09, RACK_BASE_Y + RACK_H + 0.01, -0.01);
+      topGreenBeam.castShadow = !isSoftwareGl;
+      rackGroup.add(topGreenBeam);
+      regAnim(rackAnimItems, topGreenBeam, 0, 0.42, 0, 7.15, 7.85);
+
+      // Top-Rear-Right Junction Block (receives amber lightning conduit)
+      const topJunctionR = new THREE.Mesh(
+        createBeveledBox(0.13, 0.082, 0.13, 0.008),
+        matGunmetal
+      );
+      topJunctionR.position.set(0.235, RACK_BASE_Y + RACK_H - 0.006, -0.24);
+      topJunctionR.castShadow = !isSoftwareGl;
+      rackGroup.add(topJunctionR);
+      regAnim(rackAnimItems, topJunctionR, 0.15, 0.3, 0, 7.2, 7.9);
+
+      const topJunctionSocket = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.042, 0.042, 0.07, 8),
+        matChassisDark
+      );
+      topJunctionSocket.rotation.z = Math.PI / 2;
+      topJunctionSocket.position.set(0.305, RACK_BASE_Y + RACK_H + 0.032, -0.24);
+      rackGroup.add(topJunctionSocket);
+      regAnim(rackAnimItems, topJunctionSocket, 0.2, 0.25, 0, 7.25, 7.95);
+
+      // Top Corner Bolts (InstancedMesh)
+      const boltMesh = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.007, 0.007, 0.012, 6),
+        matBrushedSteel,
+        12
+      );
+      const boltPositions = [
+        [-0.27, 0.34],
+        [0.27, 0.34],
+        [-0.27, -0.34],
+        [0.27, -0.34],
+        [-0.27, 0.1],
+        [0.27, 0.1],
+        [-0.27, -0.14],
+        [0.27, -0.14],
+        [0.0, 0.35],
+        [0.0, -0.35],
+        [-0.12, 0.35],
+        [0.12, 0.35],
+      ];
+      _quat.identity();
+      boltPositions.forEach(([bx, bz], i) => {
+        _vec3.set(bx, RACK_BASE_Y + RACK_H + 0.012, bz);
+        _mat4.compose(_vec3, _quat, _scale);
+        boltMesh.setMatrixAt(i, _mat4);
+      });
+      boltMesh.instanceMatrix.needsUpdate = true;
+      boltMesh.computeBoundingSphere();
+      rackGroup.add(boltMesh);
+      regAnim(rackAnimItems, boltMesh, 0, 0.24, 0, 7.4, 8.0);
+
+      // === C. Front Bay: Segmented Neon Green Stripes + 21 Detailed Server Trays ===
+      // Left & Right Segmented Neon Green LED Bars
+      const segments = 6;
+      const barStartY = RACK_BASE_Y + 0.075;
+      const barSpanY = 1.84;
+      const segPitch = barSpanY / segments;
+      const segLen = segPitch - 0.018;
+
+      for (let s = 0; s < segments; s++) {
+        const sy = barStartY + s * segPitch + segLen * 0.5;
+        [-0.258, 0.258].forEach((lx, sideIdx) => {
+          const ledSeg = new THREE.Mesh(
+            new THREE.BoxGeometry(0.018, segLen, 0.022),
+            matNeonGreen
+          );
+          ledSeg.position.set(lx, sy, 0.355);
+          rackGroup.add(ledSeg);
+          regAnim(
+            rackAnimItems,
+            ledSeg,
+            sideIdx === 0 ? -0.12 : 0.12,
+            0,
+            0.22,
+            11.85 + s * 0.12,
+            12.4 + s * 0.12
+          );
+        });
+        if (s < segments - 1) {
+          [-0.258, 0.258].forEach((lx, sideIdx) => {
+            const clip = new THREE.Mesh(
+              new THREE.BoxGeometry(0.024, 0.016, 0.026),
+              matChassisDark
+            );
+            clip.position.set(lx, sy + segPitch * 0.5, 0.355);
+            rackGroup.add(clip);
+            regAnim(
+              rackAnimItems,
+              clip,
+              sideIdx === 0 ? -0.12 : 0.12,
+              0,
+              0.24,
+              11.9 + s * 0.12,
+              12.45 + s * 0.12
+            );
+          });
+        }
+      }
+
+      // Top & Bottom Inner Horizontal Neon Green LED Bars
+      const topFrontLed = new THREE.Mesh(
+        new THREE.BoxGeometry(0.47, 0.016, 0.02),
+        matNeonGreen
+      );
+      topFrontLed.position.set(0, RACK_BASE_Y + RACK_H - 0.088, 0.348);
+      rackGroup.add(topFrontLed);
+      regAnim(rackAnimItems, topFrontLed, 0, 0, 0.25, 12.25, 12.85);
+
+      const bottomFrontLed = new THREE.Mesh(
+        new THREE.BoxGeometry(0.47, 0.014, 0.02),
+        matNeonGreen
+      );
+      bottomFrontLed.position.set(0, RACK_BASE_Y + 0.048, 0.348);
+      rackGroup.add(bottomFrontLed);
+      regAnim(rackAnimItems, bottomFrontLed, 0, 0, 0.25, 12.1, 12.7);
+
+      // 22 Stacked Compute & NVLink Switch Trays (InstancedMesh, flush top-to-bottom)
+      const TRAY_COUNT = 22;
+      const trayStartY = RACK_BASE_Y + 0.096;
+      const trayPitch = 0.08414;
+
+      const trayBodyGeo = new THREE.BoxGeometry(0.492, 0.074, 0.36);
+      const trayFaceMat = new THREE.MeshStandardMaterial({
+        map: bladeFrontTex,
+        roughness: 0.42,
+        metalness: 0.58,
+      });
+      const trayBodyMat = new THREE.MeshStandardMaterial({
+        color: 0x1b1e21,
+        roughness: 0.55,
+        metalness: 0.5,
+      });
+      // Multi-material: +Z face uses detailed server blade faceplate texture
+      const trayInstanced = new THREE.InstancedMesh(
+        trayBodyGeo,
+        [
+          trayBodyMat,
+          trayBodyMat,
+          trayBodyMat,
+          trayBodyMat,
+          trayFaceMat,
+          trayBodyMat,
+        ],
+        TRAY_COUNT
+      );
+      trayInstanced.castShadow = !isSoftwareGl;
+      trayInstanced.receiveShadow = !isSoftwareGl;
+
+      // Left/Right Metallic Latch Handles (42 instances)
+      const latchInstanced = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.022, 0.048, 0.022),
+        matBrushedSteel,
+        TRAY_COUNT * 2
+      );
+
+      // Center Quick-Disconnect Fluid Manifold Nozzles (42 instances)
+      const qdGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 0.02, 8);
+      qdGeo.rotateX(Math.PI / 2);
+      const qdInstanced = new THREE.InstancedMesh(
+        qdGeo,
+        matBrushedSteel,
+        TRAY_COUNT * 2
+      );
+
+      // Micro Activity Green LEDs on Trays (63 instances)
+      const ledInstanced = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.012, 0.006, 0.008),
+        matNeonGreen,
+        TRAY_COUNT * 3
+      );
+
+      // Horizontal Neon Green Accent Stripes Across Front Server Tray Dividers (20 instances)
+      const frontHorizStripes = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.492, 0.0055, 0.012),
+        matNeonGreenSoft,
+        TRAY_COUNT - 1
+      );
+
+      _quat.identity();
+      for (let i = 0; i < TRAY_COUNT; i++) {
+        const ty = trayStartY + i * trayPitch;
+        _vec3.set(0, ty, 0.162);
+        _mat4.compose(_vec3, _quat, _scale);
+        trayInstanced.setMatrixAt(i, _mat4);
+
+        // Left & right latches
+        _vec3.set(-0.231, ty, 0.346);
+        _mat4.compose(_vec3, _quat, _scale);
+        latchInstanced.setMatrixAt(i * 2, _mat4);
+
+        _vec3.set(0.231, ty, 0.346);
+        _mat4.compose(_vec3, _quat, _scale);
+        latchInstanced.setMatrixAt(i * 2 + 1, _mat4);
+
+        // Dual liquid manifold couplers near center
+        _vec3.set(0.018, ty, 0.345);
+        _mat4.compose(_vec3, _quat, _scale);
+        qdInstanced.setMatrixAt(i * 2, _mat4);
+
+        _vec3.set(0.052, ty, 0.345);
+        _mat4.compose(_vec3, _quat, _scale);
+        qdInstanced.setMatrixAt(i * 2 + 1, _mat4);
+
+        // Three realistic green indicator LEDs per tray
+        const jitter = ((i * 7) % 3) * 0.016;
+        _vec3.set(-0.158 + jitter, ty + 0.014, 0.345);
+        _mat4.compose(_vec3, _quat, _scale);
+        ledInstanced.setMatrixAt(i * 3, _mat4);
+
+        _vec3.set(0.112, ty - 0.008, 0.345);
+        _mat4.compose(_vec3, _quat, _scale);
+        ledInstanced.setMatrixAt(i * 3 + 1, _mat4);
+
+        _vec3.set(0.182, ty + 0.012, 0.345);
+        _mat4.compose(_vec3, _quat, _scale);
+        ledInstanced.setMatrixAt(i * 3 + 2, _mat4);
+
+        // Horizontal green light line in tray divider seam
+        if (i < TRAY_COUNT - 1) {
+          _vec3.set(0, ty + trayPitch * 0.5, 0.345);
+          _mat4.compose(_vec3, _quat, _scale);
+          frontHorizStripes.setMatrixAt(i, _mat4);
+        }
+      }
+      [
+        trayInstanced,
+        latchInstanced,
+        qdInstanced,
+        ledInstanced,
+        frontHorizStripes,
+      ].forEach((im) => {
+        im.instanceMatrix.needsUpdate = true;
+        im.computeBoundingSphere();
+        im.frustumCulled = false;
+        rackGroup.add(im);
+      });
+
+      // === D. Right Side Panel (+X Face): Bright NVIDIA Logo + Name, Green Stripes & Louvers ===
+      // Bright NVIDIA Logo & Name Plate on +X face
+      const nvidiaPlateGeo = new THREE.PlaneGeometry(0.42, 0.42);
+      const nvidiaPlateMat = new THREE.MeshStandardMaterial({
+        map: nvidiaTex.map,
+        emissive: 0xffffff,
+        emissiveMap: nvidiaTex.emissiveMap,
+        emissiveIntensity: 0.95,
+        transparent: true,
+        alphaTest: 0.08,
+        roughness: 0.35,
+        metalness: 0.1,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      });
+      const nvidiaPlate = new THREE.Mesh(nvidiaPlateGeo, nvidiaPlateMat);
+      nvidiaPlate.rotation.y = Math.PI / 2;
+      nvidiaPlate.position.set(RACK_W * 0.5 + 0.003, RACK_BASE_Y + 1.4, 0.01);
+      rackGroup.add(nvidiaPlate);
+      regAnim(rackAnimItems, nvidiaPlate, 0.42, 0.05, 0, 6.5, 7.3);
+
+      // Neon Green Side Panel Lighting Stripe (Upper Vertical -> 45° Diagonal -> Lower Vertical)
+      const sideStripePath = new THREE.CurvePath();
+      sideStripePath.add(
+        new THREE.LineCurve3(
+          new THREE.Vector3(RACK_W * 0.5 + 0.003, RACK_BASE_Y + 1.93, 0.344),
+          new THREE.Vector3(RACK_W * 0.5 + 0.003, RACK_BASE_Y + 1.0, 0.344)
+        )
+      );
+      sideStripePath.add(
+        new THREE.LineCurve3(
+          new THREE.Vector3(RACK_W * 0.5 + 0.003, RACK_BASE_Y + 1.0, 0.344),
+          new THREE.Vector3(RACK_W * 0.5 + 0.003, RACK_BASE_Y + 0.72, 0.064)
+        )
+      );
+      sideStripePath.add(
+        new THREE.LineCurve3(
+          new THREE.Vector3(RACK_W * 0.5 + 0.003, RACK_BASE_Y + 0.72, 0.064),
+          new THREE.Vector3(RACK_W * 0.5 + 0.003, RACK_BASE_Y + 0.04, 0.064)
+        )
+      );
+      const sideStripeGeo = new THREE.TubeGeometry(sideStripePath, 48, 0.0065, 6, false);
+      const sideStripeMesh = new THREE.Mesh(sideStripeGeo, matNeonGreen);
+      rackGroup.add(sideStripeMesh);
+      regAnim(rackAnimItems, sideStripeMesh, 0.16, 0, 0, 12.15, 12.85);
+
+      // Subtle Top & Rear Seam Trim on Right Side Panel
+      const sideTopTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(0.006, 0.012, 0.71),
+        matGunmetal
+      );
+      sideTopTrim.position.set(RACK_W * 0.5 + 0.001, RACK_BASE_Y + 1.92, 0);
+      rackGroup.add(sideTopTrim);
+      regAnim(rackAnimItems, sideTopTrim, 0.42, 0.05, 0, 6.5, 7.3);
+
+      // Lower-Rear Louvered Intake Vent Cavity + 22 Slats on +X Face
+      const ventBackplate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.012, 0.67, 0.4),
+        new THREE.MeshStandardMaterial({
+          color: 0x0a0c0d,
+          roughness: 0.7,
+          metalness: 0.3,
+        })
+      );
+      ventBackplate.position.set(RACK_W * 0.5 - 0.004, RACK_BASE_Y + 0.38, -0.155);
+      rackGroup.add(ventBackplate);
+      regAnim(rackAnimItems, ventBackplate, 0.42, 0.05, 0, 6.5, 7.3);
+
+      const slatCount = 22;
+      const ventSlats = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.018, 0.011, 0.375),
+        matGunmetal,
+        slatCount
+      );
+      for (let i = 0; i < slatCount; i++) {
+        const sy = RACK_BASE_Y + 0.065 + i * 0.0295;
+        _vec3.set(RACK_W * 0.5 + 0.001, sy, -0.155);
+        _quat.setFromEuler(new THREE.Euler(0, 0, -0.45));
+        _mat4.compose(_vec3, _quat, _scale);
+        ventSlats.setMatrixAt(i, _mat4);
+      }
+      ventSlats.instanceMatrix.needsUpdate = true;
+      ventSlats.computeBoundingSphere();
+      rackGroup.add(ventSlats);
+      regAnim(rackAnimItems, ventSlats, 0.42, 0.05, 0, 6.5, 7.3);
+
+      // Rear-Right Lower Auxiliary Module (behind side panel near power unit)
+      const auxBox = new THREE.Mesh(
+        createBeveledBox(0.08, 0.34, 0.12, 0.006),
+        matChassisDark
+      );
+      auxBox.position.set(0.34, 0.105, -0.315);
+      auxBox.castShadow = !isSoftwareGl;
+      rackGroup.add(auxBox);
+      regAnim(rackAnimItems, auxBox, 0.18, 0.25, -0.12, 18.1, 18.8);
+
+      const auxGreenFace = new THREE.Mesh(
+        new THREE.BoxGeometry(0.032, 0.25, 0.014),
+        matAnodizedGreen
+      );
+      auxGreenFace.position.set(0.352, 0.26, -0.252);
+      rackGroup.add(auxGreenFace);
+      regAnim(rackAnimItems, auxGreenFace, 0.18, 0.25, -0.12, 18.1, 18.8);
+
+      // === E. Stage 1 Hero Compute Board & Tray Assembly (GB300 GPU + Grace CPU + Cold Plates) ===
+      const heroTrayGroup = new THREE.Group();
+      heroTrayGroup.position.copy(HERO_TRAY_POS);
+      diorama.add(heroTrayGroup);
+
+      const heroBoardParts = [];
+      const heroCpuParts = [];
+      const heroGpuSubstrates = [];
+      const heroGpuDies = [];
+      const heroColdPlates = [];
+      const heroCoolantTubes = [];
+
+      const matSiliconSide = new THREE.MeshStandardMaterial({
+        color: 0x0d121a,
+        roughness: 0.12,
+        metalness: 0.9,
+      });
+      const matGpuDieTop = new THREE.MeshStandardMaterial({
+        map: gpuDieTex,
+        roughness: 0.1,
+        metalness: 0.85,
+      });
+      const matGpuDieArr = [
+        matSiliconSide,
+        matSiliconSide,
+        matGpuDieTop,
+        matSiliconSide,
+        matSiliconSide,
+        matSiliconSide,
+      ];
+      const matCpuIhsTop = new THREE.MeshStandardMaterial({
+        map: cpuIhsTex,
+        roughness: 0.26,
+        metalness: 0.85,
+      });
+      const matCpuIhsArr = [
+        matBrushedSteel,
+        matBrushedSteel,
+        matCpuIhsTop,
+        matBrushedSteel,
+        matBrushedSteel,
+        matBrushedSteel,
+      ];
+      const matCopperPlateTop = new THREE.MeshStandardMaterial({
+        map: copperPlateTex,
+        roughness: 0.28,
+        metalness: 0.85,
+      });
+      const matCopperPlateArr = [
+        matCopper,
+        matCopper,
+        matCopperPlateTop,
+        matCopper,
+        matCopper,
+        matCopper,
+      ];
+      const matInterposer = new THREE.MeshStandardMaterial({
+        color: 0x218748,
+        roughness: 0.34,
+        metalness: 0.22,
+      });
+      const matHbmStack = new THREE.MeshStandardMaterial({
+        color: 0x262c36,
+        roughness: 0.22,
+        metalness: 0.82,
+      });
+      const matHbmTop = new THREE.MeshStandardMaterial({
+        map: icHbmTex,
+        roughness: 0.28,
+        metalness: 0.55,
+      });
+      const matHbmArr = [
+        matHbmStack,
+        matHbmStack,
+        matHbmTop,
+        matHbmStack,
+        matHbmStack,
+        matHbmStack,
+      ];
+      const matMlccCeramic = new THREE.MeshStandardMaterial({
+        color: 0xc29258,
+        roughness: 0.38,
+        metalness: 0.25,
+      });
+      const matGoldPins = new THREE.MeshStandardMaterial({
+        color: 0xd9a441,
+        roughness: 0.24,
+        metalness: 0.9,
+      });
+      const matPcb = new THREE.MeshStandardMaterial({
+        map: pcbTex,
+        roughness: 0.42,
+        metalness: 0.14,
+      });
+      const matBoardCoolant = new THREE.MeshStandardMaterial({
+        color: 0x36b8ff,
+        roughness: 0.2,
+        metalness: 0.25,
+        emissive: 0x0b5888,
+        emissiveIntensity: 0.35,
+      });
+
+      function makeIcMaterials(topTex) {
+        const top = new THREE.MeshStandardMaterial({
+          map: topTex,
+          roughness: 0.42,
+          metalness: 0.12,
+        });
+        return [
+          matChassisDark,
+          matChassisDark,
+          top,
+          matChassisDark,
+          matChassisDark,
+          matChassisDark,
+        ];
+      }
+
+      // Tray Aluminum Sled & Guide Rails
+      const heroSled = new THREE.Mesh(
+        new THREE.BoxGeometry(0.492, 0.012, 0.356),
+        matGunmetal
+      );
+      heroSled.position.set(0, -0.03, 0);
+      heroSled.castShadow = !isSoftwareGl;
+      heroTrayGroup.add(heroSled);
+      heroBoardParts.push({ mesh: heroSled, restY: -0.03 });
+
+      [-0.242, 0.242].forEach((rx) => {
+        const rail = new THREE.Mesh(
+          new THREE.BoxGeometry(0.008, 0.048, 0.356),
+          matBrushedSteel
+        );
+        rail.position.set(rx, -0.01, 0);
+        heroTrayGroup.add(rail);
+        heroBoardParts.push({ mesh: rail, restY: -0.01 });
+      });
+
+      // Multi-layer Light-Green PCB Motherboard
+      const heroPcb = new THREE.Mesh(
+        new THREE.BoxGeometry(0.468, 0.007, 0.332),
+        matPcb
+      );
+      heroPcb.position.set(0, -0.02, 0);
+      heroPcb.receiveShadow = !isSoftwareGl;
+      heroTrayGroup.add(heroPcb);
+      heroBoardParts.push({ mesh: heroPcb, restY: -0.02 });
+
+      // 2x Grace CPU Packages (Front Half) with NVIDIA GRACE IHS Lids
+      [-0.115, 0.115].forEach((cx, idx) => {
+        const cpuSub = new THREE.Mesh(
+          new THREE.BoxGeometry(0.066, 0.005, 0.066),
+          matInterposer
+        );
+        cpuSub.position.set(cx, -0.014, 0.068);
+        heroTrayGroup.add(cpuSub);
+
+        const cpuIhs = new THREE.Mesh(
+          new THREE.BoxGeometry(0.056, 0.0065, 0.056),
+          matCpuIhsArr
+        );
+        cpuIhs.position.set(cx, -0.0082, 0.068);
+        heroTrayGroup.add(cpuIhs);
+
+        heroCpuParts.push(
+          { mesh: cpuSub, restY: -0.014, start: 0.85 + idx * 0.18, end: 1.45 + idx * 0.18 },
+          { mesh: cpuIhs, restY: -0.0082, start: 1.0 + idx * 0.18, end: 1.65 + idx * 0.18 }
+        );
+      });
+
+      // 8x LPDDR5X Memory ICs flanking the 2 Grace CPUs
+      const dramPositions = [];
+      [-0.115, 0.115].forEach((cx) => {
+        [-0.044, 0.044].forEach((dx) => {
+          [-0.016, 0.016].forEach((dz) => {
+            dramPositions.push({ x: cx + dx, y: -0.013, z: 0.068 + dz });
+          });
+        });
+      });
+      const heroDramMesh = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.014, 0.005, 0.022),
+        makeIcMaterials(icDramTex),
+        dramPositions.length
+      );
+      heroDramMesh.frustumCulled = false;
+      heroTrayGroup.add(heroDramMesh);
+
+      // 4x Blackwell Ultra (GB300) GPU Modules (4-across Rear Compute Zone)
+      const hbmPositions = [];
+      [-0.168, -0.056, 0.056, 0.168].forEach((gx, idx) => {
+        const sub = new THREE.Mesh(
+          new THREE.BoxGeometry(0.084, 0.0055, 0.092),
+          matInterposer
+        );
+        sub.position.set(gx, -0.0135, -0.048);
+        heroTrayGroup.add(sub);
+        heroGpuSubstrates.push({
+          mesh: sub,
+          restY: -0.0135,
+          start: 1.25 + idx * 0.14,
+          end: 1.85 + idx * 0.14,
+        });
+
+        // Dual Silicon GPU Dies per GB300 Package (with NVIDIA GB300 etched on top)
+        [-0.017, 0.017].forEach((dx) => {
+          const die = new THREE.Mesh(
+            new THREE.BoxGeometry(0.028, 0.005, 0.044),
+            matGpuDieArr
+          );
+          die.position.set(gx + dx, -0.0085, -0.048);
+          heroTrayGroup.add(die);
+          heroGpuDies.push({
+            mesh: die,
+            restY: -0.0085,
+            start: 1.65 + idx * 0.16,
+            end: 2.25 + idx * 0.16,
+          });
+        });
+
+        // 8 HBM3e Memory Stacks per GPU (4 above + 4 below dies)
+        [-0.032, 0.032].forEach((dz) => {
+          [-0.027, -0.009, 0.009, 0.027].forEach((hx) => {
+            hbmPositions.push({ x: gx + hx, y: -0.0085, z: -0.048 + dz, gpuIdx: idx });
+          });
+        });
+      });
+
+      const heroHbmMesh = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.013, 0.0055, 0.011),
+        matHbmArr,
+        hbmPositions.length
+      );
+      heroHbmMesh.frustumCulled = false;
+      heroTrayGroup.add(heroHbmMesh);
+
+      // Additional Realistic Printed ICs: 2x NVIDIA NVLink Switches + 1x BMC Controller
+      const heroNvlinkIcs = [];
+      [-0.06, 0.06].forEach((nx, idx) => {
+        const ic = new THREE.Mesh(
+          new THREE.BoxGeometry(0.028, 0.0055, 0.028),
+          makeIcMaterials(icNvlinkTex)
+        );
+        ic.position.set(nx, -0.013, 0.008);
+        heroTrayGroup.add(ic);
+        heroNvlinkIcs.push({
+          mesh: ic,
+          restY: -0.013,
+          start: 2.35 + idx * 0.12,
+          end: 2.85 + idx * 0.12,
+        });
+      });
+      const heroBmcIc = new THREE.Mesh(
+        new THREE.BoxGeometry(0.024, 0.0055, 0.024),
+        makeIcMaterials(icBmcTex)
+      );
+      heroBmcIc.position.set(0, -0.013, 0.068);
+      heroTrayGroup.add(heroBmcIc);
+      heroNvlinkIcs.push({ mesh: heroBmcIc, restY: -0.013, start: 2.5, end: 3.0 });
+
+      // VRM Power Inductors (36), Capacitors (32), Ceramic MLCCs (40), Rear Connectors (12)
+      const vrmPositions = [];
+      for (let g = 0; g < 4; g++) {
+        const gx = -0.168 + g * 0.112;
+        for (let r = 0; r < 9; r++) {
+          vrmPositions.push({
+            x: gx - 0.04 + r * 0.01,
+            y: -0.012,
+            z: -0.112,
+          });
+        }
+      }
+      const heroVrmMesh = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.0085, 0.0085, 0.011),
+        matGunmetal,
+        vrmPositions.length
+      );
+      heroVrmMesh.frustumCulled = false;
+      heroTrayGroup.add(heroVrmMesh);
+
+      const capPositions = [];
+      for (let i = 0; i < 32; i++) {
+        const row = i < 16 ? 0 : 1;
+        const col = i % 16;
+        capPositions.push({
+          x: -0.205 + col * 0.027,
+          y: -0.012,
+          z: row === 0 ? 0.012 : 0.118,
+        });
+      }
+      const heroCapMesh = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.0038, 0.0038, 0.0085, 8),
+        matBrushedSteel,
+        capPositions.length
+      );
+      heroCapMesh.frustumCulled = false;
+      heroTrayGroup.add(heroCapMesh);
+
+      const mlccPositions = [];
+      for (let i = 0; i < 40; i++) {
+        const row = i < 20 ? 0 : 1;
+        const col = i % 20;
+        mlccPositions.push({
+          x: -0.209 + col * 0.022,
+          y: -0.014,
+          z: row === 0 ? -0.098 : 0.032,
+        });
+      }
+      const heroMlccMesh = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.0055, 0.004, 0.0035),
+        matMlccCeramic,
+        mlccPositions.length
+      );
+      heroMlccMesh.frustumCulled = false;
+      heroTrayGroup.add(heroMlccMesh);
+
+      const rearConnPositions = [];
+      for (let i = 0; i < 12; i++) {
+        rearConnPositions.push({
+          x: -0.198 + i * 0.036,
+          y: -0.01,
+          z: -0.152,
+        });
+      }
+      const heroRearConnMesh = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.026, 0.013, 0.022),
+        matGoldPins,
+        rearConnPositions.length
+      );
+      heroRearConnMesh.frustumCulled = false;
+      heroTrayGroup.add(heroRearConnMesh);
+
+      // 6x Machined Copper Liquid Cold Plates (4 GPU + 2 CPU) with NVIDIA Etch
+      [-0.168, -0.056, 0.056, 0.168].forEach((gx, idx) => {
+        const cp = new THREE.Mesh(
+          new THREE.BoxGeometry(0.076, 0.013, 0.084),
+          matCopperPlateArr
+        );
+        cp.position.set(gx, 0.001, -0.048);
+        heroTrayGroup.add(cp);
+        heroColdPlates.push({
+          mesh: cp,
+          restY: 0.001,
+          start: 3.6 + idx * 0.11,
+          end: 4.2 + idx * 0.11,
+        });
+      });
+      [-0.115, 0.115].forEach((cx, idx) => {
+        const cp = new THREE.Mesh(
+          new THREE.BoxGeometry(0.058, 0.011, 0.058),
+          matCopperPlateArr
+        );
+        cp.position.set(cx, 0.0005, 0.068);
+        heroTrayGroup.add(cp);
+        heroColdPlates.push({
+          mesh: cp,
+          restY: 0.0005,
+          start: 3.85 + idx * 0.12,
+          end: 4.4 + idx * 0.12,
+        });
+      });
+
+      // Internal Board Liquid Cooling Tubes (Front QD Ports -> Cold Plates)
+      [
+        [
+          new THREE.Vector3(0.018, 0.006, 0.165),
+          new THREE.Vector3(-0.115, 0.012, 0.068),
+          new THREE.Vector3(-0.168, 0.012, -0.048),
+          new THREE.Vector3(-0.056, 0.012, -0.048),
+        ],
+        [
+          new THREE.Vector3(0.052, 0.006, 0.165),
+          new THREE.Vector3(0.115, 0.012, 0.068),
+          new THREE.Vector3(0.168, 0.012, -0.048),
+          new THREE.Vector3(0.056, 0.012, -0.048),
+        ],
+      ].forEach((pts, idx) => {
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const geo = new THREE.TubeGeometry(curve, 36, 0.0048, 8, false);
+        const tube = new THREE.Mesh(geo, matBoardCoolant);
+        heroTrayGroup.add(tube);
+        heroCoolantTubes.push({
+          mesh: tube,
+          totalIndices: geo.index.count,
+          start: 4.25 + idx * 0.12,
+          end: 4.95,
+        });
+      });
+
+      // Sliding Top Cover + Front Faceplate Shell (completes the Hero Tray)
+      const heroShellGroup = new THREE.Group();
+      heroTrayGroup.add(heroShellGroup);
+
+      const heroTopLid = new THREE.Mesh(
+        new THREE.BoxGeometry(0.486, 0.008, 0.346),
+        matChassisDark
+      );
+      heroTopLid.position.set(0, 0.032, 0.002);
+      heroShellGroup.add(heroTopLid);
+
+      const heroFaceplate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.492, 0.074, 0.016),
+        trayFaceMat
+      );
+      heroFaceplate.position.set(0, 0, 0.172);
+      heroShellGroup.add(heroFaceplate);
+
+      [-0.231, 0.231].forEach((lx) => {
+        const latch = new THREE.Mesh(
+          new THREE.BoxGeometry(0.022, 0.048, 0.022),
+          matBrushedSteel
+        );
+        latch.position.set(lx, 0, 0.184);
+        heroShellGroup.add(latch);
+      });
+
+      [0.018, 0.052].forEach((qx) => {
+        const qd = new THREE.Mesh(qdGeo, matBrushedSteel);
+        qd.position.set(qx, 0, 0.183);
+        heroShellGroup.add(qd);
+      });
+
+      [
+        [-0.158, 0.014],
+        [0.112, -0.008],
+        [0.182, 0.012],
+      ].forEach(([lx, ly]) => {
+        const led = new THREE.Mesh(
+          new THREE.BoxGeometry(0.012, 0.006, 0.008),
+          matNeonGreen
+        );
+        led.position.set(lx, ly, 0.183);
+        heroShellGroup.add(led);
+      });
+
+      // -----------------------------------------------------------------------
+      // 7. Left Side Water Cooling System (Pump, Glass Tank, Pipes, Flowing Shader)
+      // -----------------------------------------------------------------------
+      const waterGroup = new THREE.Group();
+      diorama.add(waterGroup);
+
+      // === A. Bottom-Left Pump & Transparent Water Reservoir (snug to rack) ===
+      const PUMP_X = -0.46;
+      const PUMP_Z = 0.16;
+
+      // Pump Lower Housing
+      const pumpBase = new THREE.Mesh(
+        createBeveledBox(0.24, 0.195, 0.24, 0.01),
+        matChassisDark
+      );
+      pumpBase.position.set(PUMP_X, 0.105, PUMP_Z);
+      pumpBase.castShadow = !isSoftwareGl;
+      pumpBase.receiveShadow = !isSoftwareGl;
+      waterGroup.add(pumpBase);
+      regAnim(waterAnimItems, pumpBase, -0.24, 0.28, 0, 17.5, 18.2);
+
+      // Green Indicator Window on Pump Base Front
+      const pumpFrontLed = new THREE.Mesh(
+        new THREE.BoxGeometry(0.058, 0.016, 0.012),
+        matNeonGreen
+      );
+      pumpFrontLed.position.set(PUMP_X - 0.012, 0.235, PUMP_Z + 0.121);
+      waterGroup.add(pumpFrontLed);
+      regAnim(waterAnimItems, pumpFrontLed, -0.24, 0.28, 0, 17.5, 18.2);
+
+      // Glass Water Tank Enclosure
+      const tankGlass = new THREE.Mesh(
+        createBeveledBox(0.212, 0.185, 0.212, 0.008),
+        matWaterGlass
+      );
+      tankGlass.position.set(PUMP_X, 0.298, PUMP_Z);
+      tankGlass.renderOrder = 6;
+      waterGroup.add(tankGlass);
+      regAnim(waterAnimItems, tankGlass, 0, 0.35, 0, 17.75, 18.4);
+
+      // Inner Translucent Clear Aqua Water Body (with animated wave surface shader)
+      const tankWaterShaderMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uDeepColor: { value: new THREE.Color(0x1b8ac2) },
+          uBrightColor: { value: new THREE.Color(0x6dd9ff) },
+        },
+        vertexShader: `
+          uniform float uTime;
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vPosLocal;
+          void main() {
+            vUv = uv;
+            vec3 p = position;
+            // Undulate top surface vertices
+            if (p.y > 0.06) {
+              p.y += sin(p.x * 26.0 + uTime * 3.4) * 0.008
+                   + cos(p.z * 24.0 - uTime * 2.9) * 0.007;
+            }
+            vPosLocal = p;
+            vNormalView = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uDeepColor;
+          uniform vec3 uBrightColor;
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vPosLocal;
+          void main() {
+            float wave = sin(vPosLocal.x * 22.0 + uTime * 3.2) * cos(vPosLocal.z * 22.0 - uTime * 2.7);
+            float caustic = 0.5 + 0.5 * sin(vPosLocal.y * 40.0 - uTime * 4.5 + wave * 3.0);
+            float fresnel = pow(1.0 - abs(vNormalView.z), 2.0);
+            vec3 col = mix(uDeepColor, uBrightColor, 0.42 + caustic * 0.32 + fresnel * 0.28);
+            if (vPosLocal.y > 0.055) {
+              col += vec3(0.24, 0.42, 0.52) * (0.5 + 0.5 * wave);
+            }
+            gl_FragColor = vec4(col, 0.72);
+            #include <colorspace_fragment>
+          }
+        `,
+        transparent: true,
+      });
+
+      const tankWaterVolume = new THREE.Mesh(
+        new THREE.BoxGeometry(0.188, 0.148, 0.188, 16, 8, 16),
+        tankWaterShaderMat
+      );
+      tankWaterVolume.position.set(PUMP_X, 0.376, PUMP_Z);
+      tankWaterVolume.renderOrder = 3;
+      waterGroup.add(tankWaterVolume);
+
+      // Upper Pump Motor Cap + Glowing Green Ring
+      const pumpCapLower = new THREE.Mesh(
+        createBeveledBox(0.19, 0.075, 0.19, 0.01),
+        matChassisDark
+      );
+      pumpCapLower.position.set(PUMP_X, 0.483, PUMP_Z);
+      pumpCapLower.castShadow = !isSoftwareGl;
+      waterGroup.add(pumpCapLower);
+      regAnim(waterAnimItems, pumpCapLower, 0, 0.38, 0, 17.95, 18.6);
+
+      const pumpGreenRing = new THREE.Mesh(
+        new THREE.BoxGeometry(0.178, 0.022, 0.178),
+        matNeonGreenSoft
+      );
+      pumpGreenRing.position.set(PUMP_X, 0.568, PUMP_Z);
+      waterGroup.add(pumpGreenRing);
+      regAnim(waterAnimItems, pumpGreenRing, 0, 0.38, 0, 18.0, 18.65);
+
+      const pumpCapTop = new THREE.Mesh(
+        createBeveledBox(0.172, 0.1, 0.172, 0.012),
+        matChassisDark
+      );
+      pumpCapTop.position.set(PUMP_X, 0.58, PUMP_Z);
+      pumpCapTop.castShadow = !isSoftwareGl;
+      waterGroup.add(pumpCapTop);
+      regAnim(waterAnimItems, pumpCapTop, 0, 0.4, 0, 18.05, 18.7);
+
+      // Machined Silver Top Pump Collar & Hex Nut
+      const pumpCollarCyl = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.052, 0.064, 0.095, 10),
+        matBrushedSteel
+      );
+      pumpCollarCyl.position.set(PUMP_X, 0.725, PUMP_Z);
+      waterGroup.add(pumpCollarCyl);
+      regAnim(waterAnimItems, pumpCollarCyl, 0, 0.35, 0, 18.2, 18.8);
+
+      const pumpHexNut = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 0.036, 8),
+        matBrushedSteel
+      );
+      pumpHexNut.position.set(PUMP_X, 0.778, PUMP_Z);
+      waterGroup.add(pumpHexNut);
+      regAnim(waterAnimItems, pumpHexNut, 0, 0.35, 0, 18.25, 18.85);
+
+      // === B. Custom Flowing Water Shader (Clear Translucent Aqua with Directional Arrows) ===
+      function createFlowingWaterMaterial(arrowDirection = 1.0, arrowFreq = 12.0) {
+        return new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: { value: 0 },
+            uDir: { value: arrowDirection },
+            uArrowFreq: { value: arrowFreq },
+            uFlowActive: { value: 1.0 },
+            uWaterDeep: { value: new THREE.Color(0x1d90c8) },
+            uWaterCyan: { value: new THREE.Color(0x63d6ff) },
+            uArrowGlow: { value: new THREE.Color(0xe6faff) },
+          },
+          vertexShader: `
+            varying vec2 vUv;
+            varying vec3 vNormalView;
+            void main() {
+              vUv = uv;
+              vNormalView = normalize(normalMatrix * normal);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            uniform float uDir;
+            uniform float uArrowFreq;
+            uniform float uFlowActive;
+            uniform vec3 uWaterDeep;
+            uniform vec3 uWaterCyan;
+            uniform vec3 uArrowGlow;
+            varying vec2 vUv;
+            varying vec3 vNormalView;
+
+            void main() {
+              float flow = vUv.x * uArrowFreq - uTime * 2.8 * uDir;
+              // Swirling fluid ribbons
+              float swirlA = sin(flow * 2.2 + vUv.y * 12.566);
+              float swirlB = cos(flow * 3.7 - vUv.y * 6.283 + swirlA * 0.7);
+              float fluidMix = 0.5 + 0.5 * (swirlA * 0.55 + swirlB * 0.45);
+
+              // Sharp scrolling chevron arrows showing water direction
+              float cellX = fract(flow * 0.65);
+              float angleDist = abs(fract(vUv.y * 2.0) - 0.5) * 2.0; // 0..1 across pipe half
+              float chevronPos = cellX + angleDist * 0.34 * uDir;
+              float chevron = smoothstep(0.11, 0.04, abs(fract(chevronPos) - 0.5));
+              float chevronFade = smoothstep(0.75, 0.15, angleDist);
+              float arrowMask = chevron * chevronFade * uFlowActive;
+
+              float fresnel = pow(1.0 - abs(vNormalView.z), 1.8);
+              vec3 baseCol = mix(uWaterDeep, uWaterCyan, fluidMix * 0.7 + fresnel * 0.25);
+              vec3 finalCol = mix(baseCol, uArrowGlow, arrowMask * 0.88);
+
+              gl_FragColor = vec4(finalCol, 0.78 * uFlowActive);
+              #include <colorspace_fragment>
+            }
+          `,
+          transparent: true,
+        });
+      }
+
+      const mainWaterShader = createFlowingWaterMaterial(1.0, 14.0);
+      const bottomWaterShader = createFlowingWaterMaterial(1.0, 4.5);
+
+      // === C. Main Overhead & Vertical Cooling Pipe (Rack Top -> Pump) ===
+      const mainPipeCurve = new THREE.CatmullRomCurve3(
+        [
+          new THREE.Vector3(-0.22, 2.165, 0.23),
+          new THREE.Vector3(-0.34, 2.155, 0.23),
+          new THREE.Vector3(-0.42, 2.135, 0.225),
+          new THREE.Vector3(-0.445, 2.075, 0.22),
+          new THREE.Vector3(-0.445, 1.5, 0.215),
+          new THREE.Vector3(-0.445, 1.03, 0.21),
+          new THREE.Vector3(-0.45, 0.94, 0.19),
+          new THREE.Vector3(-0.46, 0.87, 0.165),
+          new THREE.Vector3(-0.46, 0.785, 0.16),
+        ],
+        false,
+        "catmullrom",
+        0.22
+      );
+
+      // Inner flowing water core
+      const mainWaterCoreGeo = new THREE.TubeGeometry(mainPipeCurve, 96, 0.036, 10, false);
+      const mainWaterCore = new THREE.Mesh(mainWaterCoreGeo, mainWaterShader);
+      mainWaterCore.renderOrder = 4;
+      waterGroup.add(mainWaterCore);
+      waterTubeAnims.push({
+        mesh: mainWaterCore,
+        totalIndices: mainWaterCoreGeo.index.count,
+        start: 19.35,
+        end: 20.55,
+      });
+
+      // Outer faceted glass pipe shell
+      const mainPipeGlassGeo = new THREE.TubeGeometry(mainPipeCurve, 96, 0.048, 10, false);
+      const mainPipeGlass = new THREE.Mesh(mainPipeGlassGeo, matWaterGlass);
+      mainPipeGlass.renderOrder = 6;
+      waterGroup.add(mainPipeGlass);
+      waterTubeAnims.push({
+        mesh: mainPipeGlass,
+        totalIndices: mainPipeGlassGeo.index.count,
+        start: 18.65,
+        end: 19.9,
+      });
+
+      // Two Dark Octagonal Clamp Collars on Main Vertical Pipe
+      [1.87, 1.24].forEach((cy, idx) => {
+        const collar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.066, 0.066, 0.09, 8),
+          matGunmetal
+        );
+        collar.position.set(-0.445, cy, 0.215);
+        collar.castShadow = !isSoftwareGl;
+        waterGroup.add(collar);
+
+        // Strut anchoring collar to the rack frame
+        const strut = new THREE.Mesh(
+          new THREE.BoxGeometry(0.15, 0.042, 0.048),
+          matChassisDark
+        );
+        strut.position.set(-0.37, cy, 0.215);
+        waterGroup.add(strut);
+
+        const t0 = 19.05 + idx * 0.38;
+        regAnim(waterCollarAnims, collar, -0.18, 0, 0, t0, t0 + 0.45);
+        regAnim(waterCollarAnims, strut, -0.14, 0, 0, t0, t0 + 0.45);
+      });
+
+      // === D. Bottom Horizontal Pipe (Pump -> Rack) ===
+      const bottomPipeCurve = new THREE.CatmullRomCurve3(
+        [
+          new THREE.Vector3(-0.34, 0.195, 0.16),
+          new THREE.Vector3(-0.295, 0.195, 0.19),
+          new THREE.Vector3(-0.23, 0.195, 0.22),
+        ],
+        false,
+        "catmullrom",
+        0.2
+      );
+
+      const bottomWaterCoreGeo = new THREE.TubeGeometry(bottomPipeCurve, 28, 0.032, 10, false);
+      const bottomWaterCore = new THREE.Mesh(bottomWaterCoreGeo, bottomWaterShader);
+      bottomWaterCore.renderOrder = 4;
+      waterGroup.add(bottomWaterCore);
+      waterTubeAnims.push({
+        mesh: bottomWaterCore,
+        totalIndices: bottomWaterCoreGeo.index.count,
+        start: 19.35,
+        end: 20.1,
+      });
+
+      const bottomPipeGlassGeo = new THREE.TubeGeometry(bottomPipeCurve, 28, 0.043, 10, false);
+      const bottomPipeGlass = new THREE.Mesh(bottomPipeGlassGeo, matWaterGlass);
+      bottomPipeGlass.renderOrder = 6;
+      waterGroup.add(bottomPipeGlass);
+      waterTubeAnims.push({
+        mesh: bottomPipeGlass,
+        totalIndices: bottomPipeGlassGeo.index.count,
+        start: 18.6,
+        end: 19.4,
+      });
+
+      // Brushed steel flange at pump exit + dark octagonal collar at rack entry
+      const bottomPumpFlange = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.056, 0.064, 0.052, 10),
+        matBrushedSteel
+      );
+      bottomPumpFlange.rotation.z = Math.PI / 2;
+      bottomPumpFlange.position.set(-0.335, 0.195, 0.162);
+      waterGroup.add(bottomPumpFlange);
+      regAnim(waterAnimItems, bottomPumpFlange, -0.1, 0, 0, 18.4, 18.9);
+
+      const bottomRackCollar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.065, 0.065, 0.05, 8),
+        matGunmetal
+      );
+      bottomRackCollar.rotation.z = Math.PI / 2;
+      bottomRackCollar.position.set(-0.28, 0.195, 0.2);
+      waterGroup.add(bottomRackCollar);
+      regAnim(waterAnimItems, bottomRackCollar, -0.1, 0, 0, 18.85, 19.35);
+
+      // === E. Animated Water Bubbles Inside Tank & Pipes (InstancedMesh) ===
+      const BUBBLE_COUNT = 44;
+      const bubbleMesh = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(0.008, 8, 8),
+        new THREE.MeshBasicMaterial({
+          color: 0xd4f6ff,
+          transparent: true,
+          opacity: 0.88,
+        }),
+        BUBBLE_COUNT
+      );
+      bubbleMesh.frustumCulled = false;
+      bubbleMesh.renderOrder = 5;
+      waterGroup.add(bubbleMesh);
+
+      const bubbleSeeds = Array.from({ length: BUBBLE_COUNT }, (_, i) => ({
+        phase: (i / BUBBLE_COUNT) + Math.random() * 0.05,
+        speed: 0.14 + Math.random() * 0.1,
+        rad: 0.55 + Math.random() * 0.65,
+        offsetX: (Math.random() - 0.5) * 0.12,
+        offsetZ: (Math.random() - 0.5) * 0.12,
+        inTank: i >= 30,
+      }));
+
+      // -----------------------------------------------------------------------
+      // 8. Right Side Electrical Lightning System (Power Box + Wavy Conduit + Lightning)
+      // -----------------------------------------------------------------------
+      const electricGroup = new THREE.Group();
+      diorama.add(electricGroup);
+
+      const PWR_X = 0.46;
+      const PWR_Z = -0.16;
+
+      // === A. Bottom-Right Power Distribution / Transformer Pedestal ===
+      const powerBox = new THREE.Mesh(
+        createBeveledBox(0.22, 0.35, 0.22, 0.01),
+        matChassisDark
+      );
+      powerBox.position.set(PWR_X, 0.105, PWR_Z);
+      powerBox.castShadow = !isSoftwareGl;
+      powerBox.receiveShadow = !isSoftwareGl;
+      electricGroup.add(powerBox);
+      regAnim(electricAnimItems, powerBox, 0.24, 0.3, 0, 18.2, 18.95);
+
+      // Neon-Green Corner Accent Stripes on Power Box (front-left edge & bottom bevel)
+      const pwrGreenVert = new THREE.Mesh(
+        new THREE.BoxGeometry(0.014, 0.28, 0.016),
+        matNeonGreen
+      );
+      pwrGreenVert.position.set(PWR_X - 0.104, 0.285, PWR_Z + 0.108);
+      electricGroup.add(pwrGreenVert);
+      regAnim(electricAnimItems, pwrGreenVert, 0.24, 0.3, 0, 18.2, 18.95);
+
+      const pwrGreenChamfer = new THREE.Mesh(
+        new THREE.BoxGeometry(0.016, 0.085, 0.018),
+        matNeonGreen
+      );
+      pwrGreenChamfer.rotation.z = -0.58;
+      pwrGreenChamfer.position.set(PWR_X - 0.082, 0.14, PWR_Z + 0.108);
+      electricGroup.add(pwrGreenChamfer);
+      regAnim(electricAnimItems, pwrGreenChamfer, 0.24, 0.3, 0, 18.2, 18.95);
+
+      // Glowing Yellow Lightning Bolt Icon (⚡) on Power Box Front Face
+      const boltPlaneMat = new THREE.MeshBasicMaterial({
+        map: boltIconTex,
+        transparent: true,
+        depthWrite: false,
+      });
+      const boltPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.15, 0.18),
+        boltPlaneMat
+      );
+      boltPlane.position.set(PWR_X + 0.008, 0.275, PWR_Z + 0.114);
+      electricGroup.add(boltPlane);
+      regAnim(electricAnimItems, boltPlane, 0.24, 0.3, 0, 18.2, 18.95);
+
+      // Top Terminal Collar on Power Box
+      const powerCollar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.064, 0.074, 0.055, 8),
+        matGunmetal
+      );
+      powerCollar.position.set(PWR_X, 0.472, PWR_Z);
+      electricGroup.add(powerCollar);
+      regAnim(electricAnimItems, powerCollar, 0, 0.25, 0, 18.65, 19.2);
+
+      // === B. S-Curved High-Voltage Amber Conduit (snug to rack) ===
+      const electricCurve = new THREE.CatmullRomCurve3(
+        [
+          new THREE.Vector3(PWR_X, 0.48, PWR_Z),
+          new THREE.Vector3(PWR_X + 0.01, 0.66, PWR_Z - 0.01),
+          new THREE.Vector3(PWR_X - 0.032, 0.92, PWR_Z - 0.025),
+          new THREE.Vector3(PWR_X + 0.018, 1.22, PWR_Z - 0.035),
+          new THREE.Vector3(PWR_X - 0.012, 1.56, PWR_Z - 0.05),
+          new THREE.Vector3(PWR_X + 0.014, 1.9, PWR_Z - 0.065),
+          new THREE.Vector3(0.41, 2.13, -0.235),
+          new THREE.Vector3(0.3, 2.16, -0.24),
+        ],
+        false,
+        "catmullrom",
+        0.35
+      );
+
+      // Outer Translucent Golden-Amber Tube
+      const electricOuterGeo = new THREE.TubeGeometry(electricCurve, 96, 0.049, 10, false);
+      const electricOuterTube = new THREE.Mesh(electricOuterGeo, matAmberGlass);
+      electricOuterTube.renderOrder = 6;
+      electricGroup.add(electricOuterTube);
+      electricTubeAnims.push({
+        mesh: electricOuterTube,
+        totalIndices: electricOuterGeo.index.count,
+        start: 19.2,
+        end: 20.55,
+      });
+
+      // Inner Volumetric Deep Orange Plasma Shader Tube
+      const plasmaShaderMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uActive: { value: 1.0 },
+          uCoreColor: { value: new THREE.Color(0xff960a) },
+          uEdgeColor: { value: new THREE.Color(0xd93800) },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          void main() {
+            vUv = uv;
+            vNormalView = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uActive;
+          uniform vec3 uCoreColor;
+          uniform vec3 uEdgeColor;
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          void main() {
+            float pulse = 0.5 + 0.5 * sin(vUv.x * 26.0 - uTime * 9.0);
+            float streak = 0.5 + 0.5 * sin(vUv.x * 65.0 - uTime * 15.0 + vUv.y * 12.566);
+            float center = pow(abs(vNormalView.z), 1.5);
+            vec3 col = mix(uEdgeColor, uCoreColor, center * (0.5 + 0.5 * pulse));
+            float alpha = (0.25 + center * 0.34 + streak * 0.12) * uActive;
+            gl_FragColor = vec4(col, alpha);
+            #include <colorspace_fragment>
+          }
+        `,
+        transparent: true,
+        blending: THREE.NormalBlending,
+        depthWrite: false,
+      });
+
+      const electricPlasmaGeo = new THREE.TubeGeometry(electricCurve, 96, 0.032, 10, false);
+      const electricPlasmaCore = new THREE.Mesh(electricPlasmaGeo, plasmaShaderMat);
+      electricPlasmaCore.renderOrder = 4;
+      electricGroup.add(electricPlasmaCore);
+
+      // Three Dark Octagonal Mounting Clamp Collars on Electric Conduit
+      [0.2, 0.52, 0.78].forEach((t, idx) => {
+        const pt = electricCurve.getPointAt(t);
+        const collar = new THREE.Mesh(
+          createBeveledBox(0.13, 0.095, 0.13, 0.008),
+          matGunmetal
+        );
+        collar.position.set(pt.x, pt.y - 0.047, pt.z);
+        collar.castShadow = !isSoftwareGl;
+        electricGroup.add(collar);
+
+        // Support arm to rack rear-right corner
+        const arm = new THREE.Mesh(
+          new THREE.BoxGeometry(Math.max(0.06, pt.x - 0.285), 0.042, 0.05),
+          matChassisDark
+        );
+        arm.position.set((pt.x + 0.285) * 0.5, pt.y, pt.z);
+        electricGroup.add(arm);
+
+        const cStart = 19.45 + idx * 0.34;
+        regAnim(electricClampAnims, collar, 0.18, 0, 0, cStart, cStart + 0.45);
+        regAnim(electricClampAnims, arm, 0.15, 0, 0, cStart, cStart + 0.45);
+      });
+
+      // === C. Dynamic 3D Jagged Deep-Orange Lightning Bolts Racing Through Conduit ===
+      const BOLT_STRANDS = 3;
+      const BOLT_STEPS = 72;
+      const boltRibbons = [];
+
+      // Pre-sample base curve frames so per-frame lightning update has ZERO GC allocations
+      const baseFrames = electricCurve.computeFrenetFrames(BOLT_STEPS - 1, false);
+      const basePoints = [];
+      for (let i = 0; i < BOLT_STEPS; i++) {
+        basePoints.push(electricCurve.getPointAt(i / (BOLT_STEPS - 1)));
+      }
+
+      const boltLineMatCore = new THREE.LineBasicMaterial({
+        color: 0xffa600,
+        transparent: true,
+        opacity: 0.96,
+        blending: THREE.NormalBlending,
+        depthWrite: false,
+      });
+
+      const boltLineMatGlow = new THREE.LineBasicMaterial({
+        color: 0xff5500,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.NormalBlending,
+        depthWrite: false,
+      });
+
+      for (let s = 0; s < BOLT_STRANDS; s++) {
+        const posArr = new Float32Array(BOLT_STEPS * 3);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+        const line = new THREE.Line(
+          geo,
+          s === 0 ? boltLineMatCore : boltLineMatGlow
+        );
+        line.frustumCulled = false;
+        line.renderOrder = 5;
+        electricGroup.add(line);
+
+        // Thin glowing ribbon mesh for crisp deep-orange lightning core visibility
+        const ribbonPos = new Float32Array(BOLT_STEPS * 2 * 3);
+        const ribbonIndices = [];
+        for (let i = 0; i < BOLT_STEPS - 1; i++) {
+          const a = i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          ribbonIndices.push(a, b, c, b, d, c);
+        }
+        const ribbonGeo = new THREE.BufferGeometry();
+        ribbonGeo.setAttribute(
+          "position",
+          new THREE.BufferAttribute(ribbonPos, 3)
+        );
+        ribbonGeo.setIndex(ribbonIndices);
+        const ribbonMat = new THREE.MeshBasicMaterial({
+          color: s === 0 ? 0xff9d00 : 0xff4d00,
+          transparent: true,
+          opacity: s === 0 ? 0.95 : 0.78,
+          side: THREE.DoubleSide,
+          blending: THREE.NormalBlending,
+          depthWrite: false,
+        });
+        const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
+        ribbonMesh.frustumCulled = false;
+        ribbonMesh.renderOrder = 5;
+        electricGroup.add(ribbonMesh);
+
+        boltRibbons.push({
+          lineGeo: geo,
+          lineArr: posArr,
+          ribbonGeo,
+          ribbonArr: ribbonPos,
+          seed: s * 17.31 + 3.7,
+          amp: s === 0 ? 0.022 : 0.028,
+          halfWidth: s === 0 ? 0.0085 : 0.0055,
+        });
+      }
+
+      // Electric Spark Particles Zipping Upward Inside Conduit (Deep Orange)
+      const SPARK_COUNT = 26;
+      const sparkMesh = new THREE.InstancedMesh(
+        new THREE.OctahedronGeometry(0.007, 0),
+        new THREE.MeshBasicMaterial({
+          color: 0xff7b00,
+          blending: THREE.NormalBlending,
+          transparent: true,
+          opacity: 0.92,
+        }),
+        SPARK_COUNT
+      );
+      sparkMesh.frustumCulled = false;
+      sparkMesh.renderOrder = 5;
+      electricGroup.add(sparkMesh);
+
+      const sparkSeeds = Array.from({ length: SPARK_COUNT }, (_, i) => ({
+        phase: i / SPARK_COUNT,
+        speed: 0.55 + Math.random() * 0.45,
+        angle: Math.random() * Math.PI * 2,
+        rad: 0.008 + Math.random() * 0.018,
+      }));
+
+      // Reusable scratch math objects for zero-GC animation loop
+      const _p = new THREE.Vector3();
+      const _n = new THREE.Vector3();
+      const _b = new THREE.Vector3();
+      const _side = new THREE.Vector3();
+      const _camDir = new THREE.Vector3();
+      const _tang = new THREE.Vector3();
+
+      function hash11(x) {
+        const s = Math.sin(x * 127.1 + 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      }
+
+      function updateLightningStrands(elapsed) {
+        const quantTime = Math.floor(elapsed * 26.0);
+        const scrollPhase = elapsed * 4.5;
+
+        for (let s = 0; s < boltRibbons.length; s++) {
+          const bolt = boltRibbons[s];
+          const lArr = bolt.lineArr;
+          const rArr = bolt.ribbonArr;
+
+          for (let i = 0; i < BOLT_STEPS; i++) {
+            const u = i / (BOLT_STEPS - 1);
+            const bp = basePoints[i];
+            const bn = baseFrames.normals[i];
+            const bb = baseFrames.binormals[i];
+            const bt = baseFrames.tangents[i];
+
+            // Taper displacement cleanly at start/end junctions
+            const envelope = Math.sin(u * Math.PI);
+            const nA = hash11(i * 1.37 + quantTime * 0.71 + bolt.seed) * 2.0 - 1.0;
+            const nB = hash11(i * 2.13 - quantTime * 0.89 + bolt.seed * 2.1) * 2.0 - 1.0;
+            const wave = Math.sin(u * 18.0 - scrollPhase + bolt.seed);
+
+            const offN = (nA * 0.72 + wave * 0.28) * bolt.amp * envelope;
+            const offB = (nB * 0.72 - wave * 0.28) * bolt.amp * envelope;
+
+            _p.copy(bp).addScaledVector(bn, offN).addScaledVector(bb, offB);
+
+            const idx3 = i * 3;
+            lArr[idx3] = _p.x;
+            lArr[idx3 + 1] = _p.y;
+            lArr[idx3 + 2] = _p.z;
+
+            // Orient ribbon billboard normal toward camera
+            _camDir.subVectors(camera.position, _p).normalize();
+            _tang.copy(bt);
+            _side.crossVectors(_camDir, _tang).normalize().multiplyScalar(bolt.halfWidth);
+
+            const rIdx = i * 6;
+            rArr[rIdx] = _p.x - _side.x;
+            rArr[rIdx + 1] = _p.y - _side.y;
+            rArr[rIdx + 2] = _p.z - _side.z;
+            rArr[rIdx + 3] = _p.x + _side.x;
+            rArr[rIdx + 4] = _p.y + _side.y;
+            rArr[rIdx + 5] = _p.z + _side.z;
+          }
+
+          bolt.lineGeo.attributes.position.needsUpdate = true;
+          bolt.ribbonGeo.attributes.position.needsUpdate = true;
+        }
+      }
+
+      // Store bolt strand refs for visibility gating during assembly
+      const boltMeshes = [];
+      electricGroup.children.forEach((ch) => {
+        if (ch.isLine || (ch.isMesh && ch.geometry && ch.geometry.attributes.position && ch.geometry.attributes.position.count === BOLT_STEPS * 2)) {
+          boltMeshes.push(ch);
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // 9. Direct Antialiased Render Pipeline (exact #c7c1b5 flat background)
+      // -----------------------------------------------------------------------
+
+      // -----------------------------------------------------------------------
+      // 10. Assembly Timeline Controller & Animation Loop
+      // -----------------------------------------------------------------------
+      const TOTAL_ASSEMBLY_TIME = 22.5;
+      let assemblyTime = 0.0;
+      let isPlaying = true;
+
+      const btnPlay = document.getElementById("btn-play");
+      const iconPause = document.getElementById("icon-pause");
+      const iconPlay = document.getElementById("icon-play");
+      const btnReplay = document.getElementById("btn-replay");
+      const btnSkip = document.getElementById("btn-skip");
+      const pbTrack = document.getElementById("pb-track");
+      const pbFill = document.getElementById("pb-fill");
+
+      function syncPlaybackUi() {
+        const showPlay = !isPlaying || assemblyTime >= TOTAL_ASSEMBLY_TIME;
+        iconPlay.style.display = showPlay ? "block" : "none";
+        iconPause.style.display = showPlay ? "none" : "block";
+        const pct = Math.min(100, (assemblyTime / TOTAL_ASSEMBLY_TIME) * 100);
+        pbFill.style.width = `${pct.toFixed(2)}%`;
+        pbTrack.setAttribute("aria-valuenow", String(Math.round(pct)));
+      }
+
+      btnPlay.addEventListener("click", () => {
+        if (assemblyTime >= TOTAL_ASSEMBLY_TIME) {
+          assemblyTime = 0;
+          isPlaying = true;
+          autoCam = true;
+        } else {
+          isPlaying = !isPlaying;
+        }
+        syncPlaybackUi();
+      });
+
+      btnReplay.addEventListener("click", () => {
+        assemblyTime = 0;
+        isPlaying = true;
+        autoCam = true;
+        resettingCamera = false;
+        syncPlaybackUi();
+      });
+
+      btnSkip.addEventListener("click", () => {
+        assemblyTime = TOTAL_ASSEMBLY_TIME;
+        isPlaying = true;
+        autoCam = false;
+        resettingCamera = true;
+        syncPlaybackUi();
+      });
+
+      let scrubbing = false;
+      function scrubToClientX(clientX) {
+        const rect = pbTrack.getBoundingClientRect();
+        const u = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        assemblyTime = u * TOTAL_ASSEMBLY_TIME;
+        syncPlaybackUi();
+      }
+      pbTrack.addEventListener("pointerdown", (e) => {
+        scrubbing = true;
+        pbTrack.setPointerCapture(e.pointerId);
+        scrubToClientX(e.clientX);
+      });
+      pbTrack.addEventListener("pointermove", (e) => {
+        if (scrubbing) scrubToClientX(e.clientX);
+      });
+      pbTrack.addEventListener("pointerup", () => {
+        scrubbing = false;
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          btnPlay.click();
+        } else if (e.key === "r" || e.key === "R") {
+          btnReplay.click();
+        }
+      });
+
+      function clamp01(v) {
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+      }
+      function win(t, s, e) {
+        return clamp01((t - s) / (e - s));
+      }
+      function easeOutCubic(x) {
+        return 1 - Math.pow(1 - x, 3);
+      }
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      const _camGoalPos = new THREE.Vector3();
+      const _camGoalTgt = new THREE.Vector3();
+      const _camTempA = new THREE.Vector3();
+      const _camTempB = new THREE.Vector3();
+
+      function updateAnimList(list, t) {
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          const w = win(t, item.start, item.end);
+          if (w <= 0) {
+            item.obj.visible = false;
+          } else {
+            item.obj.visible = true;
+            const e = 1 - easeOutCubic(w);
+            item.obj.position.set(
+              item.restPos.x + item.ox * e,
+              item.restPos.y + item.oy * e,
+              item.restPos.z + item.oz * e
+            );
+          }
+        }
+      }
+
+      function updateTubeAnims(list, t) {
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          const w = easeInOutCubic(win(t, item.start, item.end));
+          if (w <= 0) {
+            item.mesh.visible = false;
+          } else {
+            item.mesh.visible = true;
+            const count = w >= 1 ? item.totalIndices : Math.floor((item.totalIndices * w) / 6) * 6;
+            item.mesh.geometry.setDrawRange(0, count);
+          }
+        }
+      }
+
+      function updateAssemblyCamera(t, delta) {
+        if (!autoCam || t >= TOTAL_ASSEMBLY_TIME) return;
+
+        if (t < 5.8) {
+          // Stage 1: Close-up arc around Hero Board & Tray assembly
+          const u = easeInOutCubic(win(t, 0.0, 5.8));
+          _camGoalPos.set(0.46 - u * 0.82, 1.36 - u * 0.02, 1.24 + u * 0.04);
+          _camGoalTgt.copy(HERO_TRAY_POS);
+        } else if (t < 7.8) {
+          // Pull back for Rack Frame + Hero Tray docking
+          const u = easeInOutCubic(win(t, 5.8, 7.8));
+          _camTempA.set(-0.36, 1.34, 1.28);
+          _camTempB.set(1.52, 1.48, 2.78);
+          _camGoalPos.lerpVectors(_camTempA, _camTempB, u);
+          _camTempA.copy(HERO_TRAY_POS);
+          _camTempB.set(0.0, 1.04, 0.05);
+          _camGoalTgt.lerpVectors(_camTempA, _camTempB, u);
+        } else if (t < 12.8) {
+          // Stage 2: Front-right view as 21 trays gather & front horizontal green lines snap in
+          const u = easeInOutCubic(win(t, 7.8, 12.8));
+          _camTempA.set(1.52, 1.48, 2.78);
+          _camTempB.set(1.05, 1.44, 2.92);
+          _camGoalPos.lerpVectors(_camTempA, _camTempB, u);
+          _camGoalTgt.set(0.0, 1.05, 0.04);
+        } else if (t < 14.3) {
+          // Sweep around right side (passing NVIDIA branding) to Rear 3/4 view
+          const u = easeInOutCubic(win(t, 12.8, 14.3));
+          const ang = 0.34 + u * 2.25;
+          const rad = 2.85;
+          _camGoalPos.set(Math.sin(ang) * rad, 1.45, Math.cos(ang) * rad);
+          _camGoalTgt.set(0.0, 1.06, -0.15);
+        } else if (t < 17.4) {
+          // Stage 3: Rear Backplane & Connection Wires
+          const u = easeInOutCubic(win(t, 14.3, 17.4));
+          _camTempA.set(Math.sin(2.59) * 2.85, 1.45, Math.cos(2.59) * 2.85);
+          _camTempB.set(-1.25, 1.42, -2.42);
+          _camGoalPos.lerpVectors(_camTempA, _camTempB, u);
+          _camGoalTgt.set(0.0, 1.06, -0.25);
+        } else if (t < 19.3) {
+          // Sweep around left side (passing water pump & tank) back toward Front-Right
+          const u = easeInOutCubic(win(t, 17.4, 19.3));
+          const ang = -2.66 - u * 1.95;
+          const rad = 2.95;
+          _camGoalPos.set(Math.sin(ang) * rad, 1.48, Math.cos(ang) * rad);
+          _camGoalTgt.set(0.0, 1.06, 0.0);
+        } else {
+          // Stage 4: Hero Front-Right 3/4 view as water, lightning & green glow power up
+          const u = easeInOutCubic(win(t, 19.3, 21.4));
+          _camTempA.set(Math.sin(-4.61) * 2.95, 1.48, Math.cos(-4.61) * 2.95);
+          _camGoalPos.lerpVectors(_camTempA, DEFAULT_CAM_POS, u);
+          _camGoalTgt.copy(DEFAULT_TARGET);
+        }
+
+        const k = 1 - Math.exp(-5.5 * Math.max(delta, 0.016));
+        camera.position.lerp(_camGoalPos, k);
+        controls.target.lerp(_camGoalTgt, k);
+      }
+
+      function updateAssembly(t) {
+        // --- Stage 1: Hero Compute Board & Tray Assembly (0.0s .. 7.8s) ---
+        if (t < 7.8) {
+          heroTrayGroup.visible = true;
+
+          // Tray sled & PCB glide up (0.0 .. 0.9s)
+          const wBoard = easeOutCubic(win(t, 0.0, 0.9));
+          heroTrayGroup.scale.setScalar(0.32 + 0.68 * wBoard);
+          for (let i = 0; i < heroBoardParts.length; i++) {
+            const bp = heroBoardParts[i];
+            bp.mesh.position.y = bp.restY - (1 - wBoard) * 0.08;
+          }
+
+          // Grace CPUs drop onto board
+          for (let i = 0; i < heroCpuParts.length; i++) {
+            const c = heroCpuParts[i];
+            const w = win(t, c.start, c.end);
+            c.mesh.visible = w > 0;
+            if (w > 0) c.mesh.position.y = c.restY + (1 - easeOutCubic(w)) * 0.22;
+          }
+
+          // LPDDR5X DRAM ICs drop around CPUs
+          _quat.identity();
+          for (let i = 0; i < dramPositions.length; i++) {
+            const dp = dramPositions[i];
+            const st = 1.15 + i * 0.05;
+            const w = win(t, st, st + 0.42);
+            _scale.setScalar(w > 0 ? 1 : 0.0001);
+            _vec3.set(dp.x, dp.y + (w > 0 ? (1 - easeOutCubic(w)) * 0.18 : 0), dp.z);
+            _mat4.compose(_vec3, _quat, _scale);
+            heroDramMesh.setMatrixAt(i, _mat4);
+          }
+          heroDramMesh.instanceMatrix.needsUpdate = true;
+
+          // Blackwell Ultra GPUs drop onto board
+          for (let i = 0; i < heroGpuSubstrates.length; i++) {
+            const g = heroGpuSubstrates[i];
+            const w = win(t, g.start, g.end);
+            g.mesh.visible = w > 0;
+            if (w > 0) g.mesh.position.y = g.restY + (1 - easeOutCubic(w)) * 0.24;
+          }
+          for (let i = 0; i < heroGpuDies.length; i++) {
+            const d = heroGpuDies[i];
+            const w = win(t, d.start, d.end);
+            d.mesh.visible = w > 0;
+            if (w > 0) d.mesh.position.y = d.restY + (1 - easeOutCubic(w)) * 0.26;
+          }
+
+          // 32 HBM3e stacks drop cleanly beside GPU dies
+          for (let i = 0; i < hbmPositions.length; i++) {
+            const hp = hbmPositions[i];
+            const st = 1.95 + hp.gpuIdx * 0.14 + (i % 8) * 0.025;
+            const w = win(t, st, st + 0.45);
+            if (w <= 0) {
+              _scale.setScalar(0.0001);
+              _vec3.set(hp.x, hp.y, hp.z);
+            } else {
+              _scale.setScalar(1);
+              _vec3.set(hp.x, hp.y + (1 - easeOutCubic(w)) * 0.22, hp.z);
+            }
+            _mat4.compose(_vec3, _quat, _scale);
+            heroHbmMesh.setMatrixAt(i, _mat4);
+          }
+          heroHbmMesh.instanceMatrix.needsUpdate = true;
+
+          // NVIDIA NVLink retimers & BMC chip drop onto board
+          for (let i = 0; i < heroNvlinkIcs.length; i++) {
+            const ic = heroNvlinkIcs[i];
+            const w = win(t, ic.start, ic.end);
+            ic.mesh.visible = w > 0;
+            if (w > 0) ic.mesh.position.y = ic.restY + (1 - easeOutCubic(w)) * 0.2;
+          }
+
+          // VRM inductors, capacitors, MLCCs, rear NVLink connectors
+          for (let i = 0; i < vrmPositions.length; i++) {
+            const vp = vrmPositions[i];
+            const st = 2.4 + (i % 9) * 0.055;
+            const w = win(t, st, st + 0.4);
+            _scale.setScalar(w > 0 ? 1 : 0.0001);
+            _vec3.set(vp.x, vp.y + (w > 0 ? (1 - easeOutCubic(w)) * 0.16 : 0), vp.z);
+            _mat4.compose(_vec3, _quat, _scale);
+            heroVrmMesh.setMatrixAt(i, _mat4);
+          }
+          heroVrmMesh.instanceMatrix.needsUpdate = true;
+
+          for (let i = 0; i < capPositions.length; i++) {
+            const cp = capPositions[i];
+            const st = 2.6 + (i % 16) * 0.035;
+            const w = win(t, st, st + 0.38);
+            _scale.setScalar(w > 0 ? 1 : 0.0001);
+            _vec3.set(cp.x, cp.y + (w > 0 ? (1 - easeOutCubic(w)) * 0.15 : 0), cp.z);
+            _mat4.compose(_vec3, _quat, _scale);
+            heroCapMesh.setMatrixAt(i, _mat4);
+          }
+          heroCapMesh.instanceMatrix.needsUpdate = true;
+
+          for (let i = 0; i < mlccPositions.length; i++) {
+            const mp = mlccPositions[i];
+            const st = 2.7 + (i % 20) * 0.025;
+            const w = win(t, st, st + 0.35);
+            _scale.setScalar(w > 0 ? 1 : 0.0001);
+            _vec3.set(mp.x, mp.y + (w > 0 ? (1 - easeOutCubic(w)) * 0.14 : 0), mp.z);
+            _mat4.compose(_vec3, _quat, _scale);
+            heroMlccMesh.setMatrixAt(i, _mat4);
+          }
+          heroMlccMesh.instanceMatrix.needsUpdate = true;
+
+          for (let i = 0; i < rearConnPositions.length; i++) {
+            const rp = rearConnPositions[i];
+            const st = 2.8 + i * 0.04;
+            const w = win(t, st, st + 0.42);
+            _scale.setScalar(w > 0 ? 1 : 0.0001);
+            _vec3.set(rp.x, rp.y, rp.z - (w > 0 ? (1 - easeOutCubic(w)) * 0.12 : 0));
+            _mat4.compose(_vec3, _quat, _scale);
+            heroRearConnMesh.setMatrixAt(i, _mat4);
+          }
+          heroRearConnMesh.instanceMatrix.needsUpdate = true;
+
+          // Copper liquid cold plates descend onto CPUs & GPUs
+          for (let i = 0; i < heroColdPlates.length; i++) {
+            const cp = heroColdPlates[i];
+            const w = win(t, cp.start, cp.end);
+            cp.mesh.visible = w > 0;
+            if (w > 0) cp.mesh.position.y = cp.restY + (1 - easeOutCubic(w)) * 0.24;
+          }
+
+          // Internal coolant micro-tubes draw across the cold plates
+          updateTubeAnims(heroCoolantTubes, t);
+
+          // Top cover & front faceplate slide onto sled (5.0 .. 6.0s)
+          const wShell = win(t, 5.0, 6.0);
+          heroShellGroup.visible = wShell > 0;
+          if (wShell > 0) {
+            const e = 1 - easeOutCubic(wShell);
+            heroShellGroup.position.set(0, e * 0.04, e * 0.34);
+          }
+
+          // Dock Hero Tray into Rack Slot 0 (6.6 .. 7.8s)
+          const wDock = easeInOutCubic(win(t, 6.6, 7.8));
+          heroTrayGroup.position.set(
+            0,
+            HERO_TRAY_POS.y + (trayStartY - HERO_TRAY_POS.y) * wDock,
+            HERO_TRAY_POS.z + (0.162 - HERO_TRAY_POS.z) * wDock
+          );
+        } else {
+          heroTrayGroup.visible = false;
+        }
+
+        // --- Stage 2: Rack Frame & 21 Trays Gather + Front Green Lines ---
+        updateAnimList(rackAnimItems, t);
+
+        _quat.identity();
+        for (let i = 0; i < TRAY_COUNT; i++) {
+          const ty = trayStartY + i * trayPitch;
+          let w = 0;
+          if (i === 0) {
+            w = t >= 7.8 ? 1 : 0;
+          } else {
+            const st = 7.65 + (i - 1) * 0.2;
+            w = win(t, st, st + 0.72);
+          }
+
+          if (w <= 0) {
+            _scale.setScalar(0.0001);
+            _vec3.set(0, ty, 0.162);
+            _mat4.compose(_vec3, _quat, _scale);
+            trayInstanced.setMatrixAt(i, _mat4);
+            latchInstanced.setMatrixAt(i * 2, _mat4);
+            latchInstanced.setMatrixAt(i * 2 + 1, _mat4);
+            qdInstanced.setMatrixAt(i * 2, _mat4);
+            qdInstanced.setMatrixAt(i * 2 + 1, _mat4);
+            ledInstanced.setMatrixAt(i * 3, _mat4);
+            ledInstanced.setMatrixAt(i * 3 + 1, _mat4);
+            ledInstanced.setMatrixAt(i * 3 + 2, _mat4);
+            if (i > 0) frontHorizStripes.setMatrixAt(i - 1, _mat4);
+          } else {
+            const e = 1 - easeOutCubic(w);
+            const zOff = e * 0.56;
+            const yOff = e * 0.04;
+            _scale.setScalar(1);
+
+            _vec3.set(0, ty + yOff, 0.162 + zOff);
+            _mat4.compose(_vec3, _quat, _scale);
+            trayInstanced.setMatrixAt(i, _mat4);
+
+            _vec3.set(-0.231, ty + yOff, 0.346 + zOff);
+            _mat4.compose(_vec3, _quat, _scale);
+            latchInstanced.setMatrixAt(i * 2, _mat4);
+
+            _vec3.set(0.231, ty + yOff, 0.346 + zOff);
+            _mat4.compose(_vec3, _quat, _scale);
+            latchInstanced.setMatrixAt(i * 2 + 1, _mat4);
+
+            _vec3.set(0.018, ty + yOff, 0.345 + zOff);
+            _mat4.compose(_vec3, _quat, _scale);
+            qdInstanced.setMatrixAt(i * 2, _mat4);
+
+            _vec3.set(0.052, ty + yOff, 0.345 + zOff);
+            _mat4.compose(_vec3, _quat, _scale);
+            qdInstanced.setMatrixAt(i * 2 + 1, _mat4);
+
+            const jitter = ((i * 7) % 3) * 0.016;
+            _vec3.set(-0.158 + jitter, ty + 0.014 + yOff, 0.345 + zOff);
+            _mat4.compose(_vec3, _quat, _scale);
+            ledInstanced.setMatrixAt(i * 3, _mat4);
+
+            _vec3.set(0.112, ty - 0.008 + yOff, 0.345 + zOff);
+            _mat4.compose(_vec3, _quat, _scale);
+            ledInstanced.setMatrixAt(i * 3 + 1, _mat4);
+
+            _vec3.set(0.182, ty + 0.012 + yOff, 0.345 + zOff);
+            _mat4.compose(_vec3, _quat, _scale);
+            ledInstanced.setMatrixAt(i * 3 + 2, _mat4);
+
+            if (i > 0) {
+              const st = 7.65 + (i - 1) * 0.2;
+              const sw = win(t, st + 0.2, st + 0.85);
+              if (sw <= 0) {
+                _scale.setScalar(0.0001);
+                _vec3.set(0, ty - trayPitch * 0.5, 0.345);
+              } else {
+                const se = 1 - easeOutCubic(sw);
+                _scale.set(Math.max(0.001, easeOutCubic(sw)), 1, 1);
+                _vec3.set(0, ty - trayPitch * 0.5, 0.345 + se * 0.14);
+              }
+              _mat4.compose(_vec3, _quat, _scale);
+              frontHorizStripes.setMatrixAt(i - 1, _mat4);
+            }
+          }
+        }
+        trayInstanced.instanceMatrix.needsUpdate = true;
+        latchInstanced.instanceMatrix.needsUpdate = true;
+        qdInstanced.instanceMatrix.needsUpdate = true;
+        ledInstanced.instanceMatrix.needsUpdate = true;
+        frontHorizStripes.instanceMatrix.needsUpdate = true;
+
+        // --- Stage 3: Rear Server Backplane & All Connection Wires ---
+        updateAnimList(rearAnimItems, t);
+        updateTubeAnims(rearWireAnims, t);
+
+        // --- Stage 4: Water Cooling & Electricity Connections + Power-Up ---
+        updateAnimList(waterAnimItems, t);
+        updateAnimList(waterCollarAnims, t);
+        updateTubeAnims(waterTubeAnims, t);
+
+        // Water tank fills smoothly from bottom up (18.45 .. 19.45s)
+        const wTankFill = easeInOutCubic(win(t, 18.45, 19.45));
+        if (wTankFill <= 0) {
+          tankWaterVolume.visible = false;
+        } else {
+          tankWaterVolume.visible = true;
+          tankWaterVolume.scale.y = Math.max(0.01, wTankFill);
+          tankWaterVolume.position.y = 0.302 + 0.074 * tankWaterVolume.scale.y;
+        }
+
+        const wWaterFlow = easeInOutCubic(win(t, 19.35, 20.4));
+        mainWaterShader.uniforms.uFlowActive.value = wWaterFlow;
+        bottomWaterShader.uniforms.uFlowActive.value = wWaterFlow;
+        bubbleMesh.visible = wWaterFlow > 0.15;
+        waterGlowLight.intensity = 0.45 * wTankFill;
+        pipeGlowLight.intensity = 0.3 * wWaterFlow;
+
+        // Electricity pedestal, amber conduit, clamps & feeder wires
+        updateAnimList(electricAnimItems, t);
+        updateAnimList(electricClampAnims, t);
+        updateTubeAnims(electricTubeAnims, t);
+        updateTubeAnims(feederWireAnims, t);
+
+        // Power-up surge (20.45 .. 22.0s)
+        const wPower = easeInOutCubic(win(t, 20.45, 21.85));
+        electricPlasmaCore.visible = wPower > 0.01;
+        plasmaShaderMat.uniforms.uActive.value = wPower;
+        for (let i = 0; i < boltMeshes.length; i++) {
+          boltMeshes[i].visible = wPower > 0.12;
+        }
+        sparkMesh.visible = wPower > 0.2;
+
+        // Neon green & NVIDIA branding power-up
+        const wLedBoot = 0.25 + 0.75 * wPower;
+        matNeonGreen.emissiveIntensity = 1.35 * wLedBoot;
+        matNeonGreenSoft.emissiveIntensity = 1.05 * wLedBoot;
+        matAnodizedGreen.emissiveIntensity = 0.35 * wLedBoot;
+        nvidiaPlateMat.emissiveIntensity = 0.95 * (t >= 7.3 ? wLedBoot : 0.2);
+
+        return wPower;
+      }
+
+      // -----------------------------------------------------------------------
+      // Dynamic Assembly-Only Callout Labels (hidden when assembled)
+      // -----------------------------------------------------------------------
+      const calloutLinesSvg = document.getElementById("callout-lines");
+      const calloutLayerEl = document.getElementById("callout-layer");
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const _calloutProj = new THREE.Vector3();
+
+      const ASSEMBLY_CALLOUTS = [
+        {
+          start: 0.05,
+          end: 1.05,
+          text: "Tray Sled & Light-Green PCB",
+          color: "#4eff00",
+          ox: -18,
+          oy: -58,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(0.0, -0.015, 0.02)),
+        },
+        {
+          start: 0.85,
+          end: 1.95,
+          text: "NVIDIA Grace CPU (x2)",
+          color: "#4eff00",
+          ox: -115,
+          oy: -56,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(-0.115, 0.0, 0.068)),
+        },
+        {
+          start: 1.15,
+          end: 2.25,
+          text: "Micron LPDDR5X Memory",
+          color: "#38a8ff",
+          ox: 112,
+          oy: -24,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(0.159, 0.0, 0.068)),
+        },
+        {
+          start: 1.32,
+          end: 2.48,
+          text: "NVIDIA GB300 GPU (x4)",
+          color: "#4eff00",
+          ox: -98,
+          oy: -72,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(-0.056, 0.0, -0.048)),
+        },
+        {
+          start: 1.95,
+          end: 3.12,
+          text: "Micron HBM3e Stacks (x32)",
+          color: "#38a8ff",
+          ox: 112,
+          oy: -68,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(0.072, 0.0, -0.018)),
+        },
+        {
+          start: 2.38,
+          end: 3.35,
+          text: "NVIDIA NVLink & BMC ICs",
+          color: "#4eff00",
+          ox: 105,
+          oy: 34,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(0.06, 0.0, 0.008)),
+        },
+        {
+          start: 2.55,
+          end: 3.55,
+          text: "VRM Inductors & MLCC Array",
+          color: "#ffb040",
+          ox: -118,
+          oy: -42,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(-0.168, 0.0, -0.112)),
+        },
+        {
+          start: 3.58,
+          end: 4.55,
+          text: "Copper Liquid Cold Plates",
+          color: "#ff922e",
+          ox: 102,
+          oy: -58,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(0.056, 0.008, -0.048)),
+        },
+        {
+          start: 4.25,
+          end: 5.15,
+          text: "Coolant Micro-Tubes",
+          color: "#38a8ff",
+          ox: -112,
+          oy: -46,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(-0.115, 0.014, 0.02)),
+        },
+        {
+          start: 5.02,
+          end: 6.18,
+          text: "Tray Cover & Faceplate",
+          color: "#4eff00",
+          ox: 0,
+          oy: -64,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(0.0, 0.032, 0.14)),
+        },
+        {
+          start: 6.35,
+          end: 7.9,
+          text: "Rack Frame & NVIDIA Panel",
+          color: "#4eff00",
+          ox: 115,
+          oy: -36,
+          getPos: (t, out) => out.set(0.3, 1.32, 0.05),
+        },
+        {
+          start: 6.58,
+          end: 7.75,
+          text: "Docking Compute Tray #1",
+          color: "#4eff00",
+          ox: -120,
+          oy: 18,
+          getPos: (t, out) => out.copy(heroTrayGroup.position).add(new THREE.Vector3(0.0, 0.0, 0.18)),
+        },
+        {
+          start: 7.82,
+          end: 12.25,
+          text: "22x Compute & NVLink Trays",
+          color: "#4eff00",
+          ox: -135,
+          oy: -16,
+          getPos: (t, out) => {
+            const idx = Math.min(TRAY_COUNT - 1, Math.max(1, Math.floor((t - 7.65) / 0.2) + 1));
+            return out.set(-0.12, trayStartY + idx * trayPitch, 0.34);
+          },
+        },
+        {
+          start: 11.88,
+          end: 12.98,
+          text: "Neon Green Status Stripes",
+          color: "#4eff00",
+          ox: -132,
+          oy: -24,
+          getPos: (t, out) => out.set(-0.258, 1.56, 0.355),
+        },
+        {
+          start: 13.35,
+          end: 14.75,
+          text: "Coolant Manifolds & Busbars",
+          color: "#38a8ff",
+          ox: -130,
+          oy: -42,
+          getPos: (t, out) => out.set(-0.18, 1.34, -0.35),
+        },
+        {
+          start: 13.85,
+          end: 15.15,
+          text: "PSU Modules & OSFP Cages",
+          color: "#ffb040",
+          ox: 120,
+          oy: -18,
+          getPos: (t, out) => out.set(0.14, 0.65, -0.35),
+        },
+        {
+          start: 14.55,
+          end: 17.35,
+          text: "NVLink, Optical & Power Cabling",
+          color: "#4eff00",
+          ox: -18,
+          oy: -68,
+          getPos: (t, out) => out.set(0.0, 1.15, -0.44),
+        },
+        {
+          start: 17.52,
+          end: 19.35,
+          text: "Liquid Cooling Pump & Tank",
+          color: "#38a8ff",
+          ox: -112,
+          oy: -58,
+          getPos: (t, out) => out.set(-0.46, 0.45, 0.22),
+        },
+        {
+          start: 18.22,
+          end: 19.65,
+          text: "54V High-Voltage Pedestal",
+          color: "#ff922e",
+          ox: 108,
+          oy: -52,
+          getPos: (t, out) => out.set(0.46, 0.34, -0.05),
+        },
+        {
+          start: 18.88,
+          end: 20.65,
+          text: "Coolant Supply Pipe Loop",
+          color: "#38a8ff",
+          ox: -120,
+          oy: -18,
+          getPos: (t, out) => out.set(-0.45, 1.42, 0.22),
+        },
+        {
+          start: 19.22,
+          end: 20.95,
+          text: "High-Voltage Amber Conduit",
+          color: "#ff922e",
+          ox: 118,
+          oy: -18,
+          getPos: (t, out) => out.set(0.46, 1.42, -0.2),
+        },
+        {
+          start: 20.55,
+          end: 22.15,
+          text: "Coolant Flow & Power Online",
+          color: "#4eff00",
+          ox: 0,
+          oy: -44,
+          getPos: (t, out) => out.set(0.0, 2.08, 0.12),
+        },
+      ];
+
+      const calloutEls = ASSEMBLY_CALLOUTS.map((item) => {
+        const tag = document.createElement("div");
+        tag.className = "callout-tag";
+        const dot = document.createElement("span");
+        dot.className = "callout-dot";
+        dot.style.background = item.color;
+        dot.style.boxShadow = `0 0 6px ${item.color}`;
+        const label = document.createElement("span");
+        label.textContent = item.text;
+        tag.appendChild(dot);
+        tag.appendChild(label);
+        calloutLayerEl.appendChild(tag);
+
+        const line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute("stroke", "rgba(25, 28, 32, 0.65)");
+        line.setAttribute("stroke-width", "1.4");
+        line.style.display = "none";
+        calloutLinesSvg.appendChild(line);
+
+        const pin = document.createElementNS(SVG_NS, "circle");
+        pin.setAttribute("r", "3.4");
+        pin.setAttribute("fill", item.color);
+        pin.setAttribute("stroke", "#191c1f");
+        pin.setAttribute("stroke-width", "1.2");
+        pin.style.display = "none";
+        calloutLinesSvg.appendChild(pin);
+
+        return { item, tag, line, pin };
+      });
+
+      function updateAssemblyCallouts(t) {
+        if (t >= TOTAL_ASSEMBLY_TIME - 0.05) {
+          calloutLayerEl.style.display = "none";
+          calloutLinesSvg.style.display = "none";
+          return;
+        }
+        calloutLayerEl.style.display = "block";
+        calloutLinesSvg.style.display = "block";
+
+        const vw = Math.max(1, container.clientWidth || window.innerWidth);
+        const vh = Math.max(1, container.clientHeight || window.innerHeight);
+        camera.updateMatrixWorld();
+
+        for (let i = 0; i < calloutEls.length; i++) {
+          const entry = calloutEls[i];
+          const { item, tag, line, pin } = entry;
+          if (t < item.start || t > item.end) {
+            tag.style.display = "none";
+            line.style.display = "none";
+            pin.style.display = "none";
+            continue;
+          }
+
+          const fadeIn = win(t, item.start, item.start + 0.18);
+          const fadeOut = 1 - win(t, item.end - 0.22, item.end);
+          const alpha = Math.min(fadeIn, fadeOut);
+          if (alpha <= 0.01) {
+            tag.style.display = "none";
+            line.style.display = "none";
+            pin.style.display = "none";
+            continue;
+          }
+
+          item.getPos(t, _calloutProj);
+          _calloutProj.project(camera);
+          if (_calloutProj.z > 1) {
+            tag.style.display = "none";
+            line.style.display = "none";
+            pin.style.display = "none";
+            continue;
+          }
+
+          const ax = (_calloutProj.x * 0.5 + 0.5) * vw;
+          const ay = (-_calloutProj.y * 0.5 + 0.5) * vh;
+          const lx = Math.max(96, Math.min(vw - 96, ax + item.ox));
+          const ly = Math.max(76, Math.min(vh - 80, ay + item.oy));
+
+          tag.style.display = "flex";
+          tag.style.opacity = alpha.toFixed(3);
+          tag.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0) translate(-50%, -50%)`;
+
+          line.style.display = "block";
+          line.style.opacity = alpha.toFixed(3);
+          line.setAttribute("x1", ax.toFixed(1));
+          line.setAttribute("y1", ay.toFixed(1));
+          line.setAttribute("x2", lx.toFixed(1));
+          line.setAttribute("y2", ly.toFixed(1));
+
+          pin.style.display = "block";
+          pin.style.opacity = alpha.toFixed(3);
+          pin.setAttribute("cx", ax.toFixed(1));
+          pin.setAttribute("cy", ay.toFixed(1));
+        }
+      }
+
+      const clock = new THREE.Clock();
+      let frameId = 0;
+
+      function afterDraw(cb) {
+        const gl = renderer.getContext();
+        if (!gl || typeof gl.fenceSync !== "function") {
+          frameId = window.setTimeout(cb, 80);
+          return;
+        }
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+          if (state === gl.UNSIGNALED) {
+            frameId = window.setTimeout(poll, 5);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            frameId = window.setTimeout(cb, 80);
+          }
+        };
+        frameId = window.setTimeout(poll, 5);
+      }
+
+      function animate() {
+        const delta = Math.min(clock.getDelta(), 0.1);
+        const elapsed = clock.getElapsedTime();
+
+        if (isPlaying && !scrubbing && assemblyTime < TOTAL_ASSEMBLY_TIME) {
+          assemblyTime = Math.min(TOTAL_ASSEMBLY_TIME, assemblyTime + delta);
+          syncPlaybackUi();
+        }
+
+        const powerLevel = updateAssembly(assemblyTime);
+        updateAssemblyCamera(assemblyTime, delta);
+
+        // Smooth camera reset transition (double click / skip)
+        if (resettingCamera) {
+          const k = 1 - Math.exp(-5.0 * delta);
+          camera.position.lerp(DEFAULT_CAM_POS, k);
+          controls.target.lerp(DEFAULT_TARGET, k);
+          if (
+            camera.position.distanceTo(DEFAULT_CAM_POS) < 0.005 &&
+            controls.target.distanceTo(DEFAULT_TARGET) < 0.005
+          ) {
+            camera.position.copy(DEFAULT_CAM_POS);
+            controls.target.copy(DEFAULT_TARGET);
+            resettingCamera = false;
+          }
+        }
+        controls.update();
+        updateAssemblyCallouts(assemblyTime);
+
+        // Update water shaders
+        tankWaterShaderMat.uniforms.uTime.value = elapsed;
+        mainWaterShader.uniforms.uTime.value = elapsed;
+        bottomWaterShader.uniforms.uTime.value = elapsed;
+
+        // Update water bubbles along pipes & tank
+        if (bubbleMesh.visible) {
+          _quat.identity();
+          for (let i = 0; i < BUBBLE_COUNT; i++) {
+            const b = bubbleSeeds[i];
+            const t = (b.phase + elapsed * b.speed) % 1.0;
+            if (b.inTank) {
+              _vec3.set(
+                PUMP_X + b.offsetX + Math.sin(elapsed * 2.5 + i) * 0.01,
+                0.315 + t * 0.125,
+                PUMP_Z + b.offsetZ + Math.cos(elapsed * 2.1 + i) * 0.01
+              );
+            } else {
+              mainPipeCurve.getPointAt(t, _vec3);
+              _vec3.x += Math.sin(elapsed * 6.0 + i) * 0.011;
+              _vec3.z += Math.cos(elapsed * 5.0 + i) * 0.011;
+            }
+            _scale.setScalar(b.rad);
+            _mat4.compose(_vec3, _quat, _scale);
+            bubbleMesh.setMatrixAt(i, _mat4);
+          }
+          bubbleMesh.instanceMatrix.needsUpdate = true;
+        }
+
+        // Update lightning plasma & 3D jagged strands
+        plasmaShaderMat.uniforms.uTime.value = elapsed;
+        if (powerLevel > 0.05) {
+          updateLightningStrands(elapsed);
+        }
+
+        // Flicker electric glow organically
+        const flicker =
+          1.0 +
+          0.18 * Math.sin(elapsed * 37.0) +
+          0.12 * Math.cos(elapsed * 61.0);
+        electricGlowLight.intensity = 0.75 * flicker * powerLevel;
+        powerBoxLight.intensity = 0.55 * flicker * powerLevel;
+
+        // Update electric sparks zipping upward along conduit
+        if (sparkMesh.visible) {
+          for (let i = 0; i < SPARK_COUNT; i++) {
+            const sp = sparkSeeds[i];
+            const t = (sp.phase + elapsed * sp.speed) % 1.0;
+            electricCurve.getPointAt(t, _vec3);
+            const a = sp.angle + elapsed * 10.0;
+            _vec3.x += Math.cos(a) * sp.rad;
+            _vec3.z += Math.sin(a) * sp.rad;
+            _quat.setFromEuler(
+              new THREE.Euler(elapsed * 6.0 + i, elapsed * 4.0, 0)
+            );
+            _scale.setScalar(0.8 + 0.5 * Math.sin(elapsed * 18.0 + i));
+            _mat4.compose(_vec3, _quat, _scale);
+            sparkMesh.setMatrixAt(i, _mat4);
+          }
+          sparkMesh.instanceMatrix.needsUpdate = true;
+        }
+
+        renderer.render(scene, camera);
+
+        if (isSoftwareGl) {
+          afterDraw(animate);
+        } else {
+          frameId = requestAnimationFrame(animate);
+        }
+      }
+
+      syncPlaybackUi();
+      animate();
+
+      // -----------------------------------------------------------------------
+      // 11. Responsive Resize
+      // -----------------------------------------------------------------------
+      function handleResize() {
+        const w = Math.max(1, container.clientWidth || window.innerWidth);
+        const h = Math.max(1, container.clientHeight || window.innerHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(
+          isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+        );
+      }
+      window.addEventListener("resize", handleResize);
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(handleResize).observe(container);
+      }
+    </script>
+  </body>
+</html>

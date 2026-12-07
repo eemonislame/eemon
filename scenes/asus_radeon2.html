@@ -1,0 +1,5101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASUS TUF Gaming Onimusha Edition — 3D Hardware Showcase</title>
+  <meta name="description" content="Photorealistic interactive 3D model of the ASUS TUF Gaming Radeon Onimusha: Way of the Sword Edition graphics card." />
+  <meta property="og:title" content="ASUS TUF Gaming Onimusha Edition — 3D Hardware Showcase" />
+  <meta property="og:description" content="Photorealistic interactive 3D model of the ASUS TUF Gaming Radeon Onimusha: Way of the Sword Edition graphics card." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+    :root {
+      --bg: #0c0e11;
+      --surface: rgba(13, 17, 23, 0.72);
+      --surface-elevated: rgba(22, 28, 37, 0.88);
+      --seg-bg: rgba(8, 10, 14, 0.65);
+      --btn-bg: rgba(255, 255, 255, 0.03);
+      --hover-bg: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-subtle: rgba(255, 255, 255, 0.05);
+      --text-primary: #f2f5f9;
+      --text-secondary: #8f9bad;
+      --edition-color: #d6e4f0;
+      --hint-color: rgba(143, 155, 173, 0.75);
+      --accent: #e0b34c;
+      --accent-cyan: #38d9ff;
+      --accent-soft: rgba(224, 179, 76, 0.16);
+      --cyan-soft: rgba(56, 217, 255, 0.12);
+      --active-text: #f4cb6e;
+      --active-cyan-text: #8eeaff;
+      --radeon-grad: linear-gradient(90deg, #f3d27a 0%, #e0b34c 55%, #7de8ff 100%);
+      --title-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+      --meta-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+      --slider-track: rgba(255, 255, 255, 0.14);
+      --slider-thumb-border: #10151c;
+      --dock-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --font-display: 'Chakra Petch', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      transition: background 0.28s ease, color 0.22s ease;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: var(--bg);
+      transition: background 0.28s ease;
+    }
+
+    #viewport canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Futuristic Top Hardware Header (Non-Blocking Floating HUD) */
+    .hud-header {
+      position: fixed;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .hud-header.hud-hidden {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    .brand-lockup {
+      pointer-events: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0;
+      background: transparent;
+      border: none;
+    }
+
+    .brand-top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-mark {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: var(--accent-cyan);
+      filter: drop-shadow(0 0 6px var(--cyan-soft));
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(13px, 1.15vw, 16px);
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      color: var(--text-primary);
+      white-space: nowrap;
+      text-shadow: var(--title-shadow);
+    }
+
+    .brand-title .brand-radeon {
+      background: var(--radeon-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-rule {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent) 52%, transparent 100%);
+      opacity: 0.6;
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      text-shadow: var(--meta-shadow);
+    }
+
+    .brand-meta .edition-name {
+      color: var(--edition-color);
+      font-weight: 600;
+    }
+
+    .brand-meta span.sep {
+      color: var(--accent);
+      opacity: 0.55;
+    }
+
+    .header-hint {
+      pointer-events: none;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--hint-color);
+      white-space: nowrap;
+    }
+
+    /* Minimalistic Right-Side Floating Control Dock */
+    .dock-wrapper {
+      --dock-gap: 20px;
+      position: fixed;
+      right: var(--dock-gap);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .dock-wrapper.collapsed {
+      transform: translateY(-50%) translateX(calc(100% - 28px + var(--dock-gap)));
+    }
+
+    .dock-toggle {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 76px;
+      border-radius: 10px 0 0 10px;
+      border: 1px solid var(--border);
+      border-right: none;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      cursor: pointer;
+      transition: color 0.16s ease, background 0.16s ease;
+    }
+
+    .dock-toggle:hover,
+    .dock-toggle:focus-visible {
+      color: var(--text-primary);
+      background: var(--surface-elevated);
+      outline: none;
+    }
+
+    .dock-bar {
+      pointer-events: auto;
+      width: 222px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--dock-shadow);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control-group + .control-group {
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 3px;
+      background: var(--seg-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .seg-btn {
+      border: 1px solid transparent;
+      background: var(--btn-bg);
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 8px;
+      min-height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .segmented .seg-btn {
+      background: transparent;
+      border-color: transparent;
+      padding: 5px 4px;
+      min-height: 28px;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+      background: var(--hover-bg);
+    }
+
+    .seg-btn:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 1px;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--active-text);
+    }
+
+    .segmented .seg-btn.active {
+      border-color: transparent;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    input[type="range"].explode-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--slider-track);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].explode-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 0 8px var(--cyan-soft);
+      cursor: pointer;
+    }
+
+    input[type="range"].explode-slider::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid var(--slider-thumb-border);
+      cursor: pointer;
+    }
+
+    .mono-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .action-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--btn-bg);
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 8px;
+      min-height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .action-btn.span-full {
+      grid-column: 1 / -1;
+    }
+
+    .action-btn:hover {
+      background: var(--hover-bg);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    .action-btn.active {
+      background: var(--cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--active-cyan-text);
+    }
+
+    .action-btn:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      background: var(--seg-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+
+    .swatch-btn {
+      width: 26px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: var(--swatch, #0c0e11);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .swatch-btn[data-theme="light"],
+    .swatch-btn[data-theme="linen"] {
+      border-color: rgba(34, 24, 16, 0.26);
+    }
+
+    .swatch-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .swatch-btn:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    .swatch-btn.active {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px var(--cyan-soft), 0 0 10px var(--cyan-soft);
+      transform: scale(1.06);
+    }
+
+    .fallback-notice {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text-primary);
+      z-index: 30;
+      padding: 24px;
+      text-align: center;
+    }
+
+    @media (max-width: 780px) {
+      .hud-header {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+      }
+      .brand-lockup {
+        padding: 9px 14px 9px 12px;
+      }
+      .brand-meta {
+        font-size: 10px;
+        gap: 6px;
+      }
+      .header-hint {
+        display: none;
+      }
+      .dock-wrapper {
+        --dock-gap: 10px;
+      }
+      .dock-bar {
+        width: 194px;
+        padding: 11px;
+        gap: 10px;
+      }
+      .seg-btn, .action-btn {
+        font-size: 10px;
+        padding: 5px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport" aria-label="3D interactive viewport of ASUS TUF Gaming Onimusha Edition graphics card"></div>
+
+  <header id="hudHeader" class="hud-header">
+    <div class="brand-lockup">
+      <div class="brand-top-row">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 5H11V19L7 21.5L7 10H3V5Z" fill="currentColor" opacity="0.9"/>
+          <path d="M12.5 5H15.5V19L14 22L12.5 19V5Z" fill="currentColor"/>
+          <path d="M17 5H21L19.5 9.5H17V11.5H20L18.8 15H17V18.5L17 5Z" fill="#e0b34c"/>
+        </svg>
+        <h1 class="brand-title">ASUS TUF GAMING <span class="brand-radeon">RADEON</span></h1>
+      </div>
+      <div class="brand-rule" aria-hidden="true"></div>
+      <div class="brand-meta">
+        <span class="edition-name">Onimusha: Way of the Sword</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>Triple Axial-Tech</span>
+      </div>
+    </div>
+    <div class="header-hint">Drag Orbit · Scroll Zoom · Right-Drag Pan · H Hide HUD</div>
+  </header>
+
+  <aside id="dockWrapper" class="dock-wrapper" aria-label="3D Inspection Controls">
+    <button id="toggleDockBtn" class="dock-toggle" type="button" aria-expanded="true" title="Toggle Controls (H)">
+      <span id="toggleDockLabel">Hide ›</span>
+    </button>
+    <div class="dock-bar" role="toolbar">
+      <div class="control-group">
+        <div class="control-head">
+          <span class="control-label">Camera</span>
+        </div>
+        <div class="preset-grid" id="cameraPresets">
+          <button class="seg-btn active" type="button" data-view="front">Front 3/4</button>
+          <button class="seg-btn" type="button" data-view="back">Back 3/4</button>
+          <button class="seg-btn" type="button" data-view="spine">Spine</button>
+          <button class="seg-btn" type="button" data-view="pcie">PCIe</button>
+          <button class="seg-btn" type="button" data-view="top">Top</button>
+          <button class="seg-btn" type="button" data-view="bottom">Bottom I/O</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <span class="control-label">Explode</span>
+          <span id="explodeVal" class="mono-val">0%</span>
+        </div>
+        <div class="slider-wrap">
+          <input id="explodeSlider" class="explode-slider" type="range" min="0" max="100" value="0" aria-label="Exploded view separation" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <span class="control-label">Fans</span>
+        </div>
+        <div class="segmented" id="fanSpeedGroup">
+          <button class="seg-btn" type="button" data-speed="0">Off</button>
+          <button class="seg-btn active" type="button" data-speed="1">Cruise</button>
+          <button class="seg-btn" type="button" data-speed="2.8">Max</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <span class="control-label">Hardware</span>
+        </div>
+        <div class="action-stack">
+          <button id="biosBtn" class="action-btn active" type="button" title="Toggle P Mode / Q Mode BIOS switch">P Mode</button>
+          <button id="poseBtn" class="action-btn" type="button" title="Switch upright pose vs horizontal pose">Upright</button>
+          <button id="orbitBtn" class="action-btn span-full" type="button" title="Toggle automatic rotation">Auto-Orbit</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <span class="control-label">Backdrop</span>
+          <span id="themeNameVal" class="mono-val">Obsidian</span>
+        </div>
+        <div class="swatch-row" id="bgThemeGroup" role="radiogroup" aria-label="Studio background color">
+          <button class="swatch-btn active" type="button" data-theme="obsidian" style="--swatch: #0c0e11;" title="Obsidian (Default)" aria-label="Obsidian background" aria-pressed="true"></button>
+          <button class="swatch-btn" type="button" data-theme="teal" style="--swatch: #091b24;" title="Abyssal Teal" aria-label="Abyssal Teal background" aria-pressed="false"></button>
+          <button class="swatch-btn" type="button" data-theme="linen" style="--swatch: #ebe2da;" title="Warm Linen" aria-label="Warm Linen background" aria-pressed="false"></button>
+          <button class="swatch-btn" type="button" data-theme="graphite" style="--swatch: #1a1714;" title="Warm Graphite" aria-label="Warm Graphite background" aria-pressed="false"></button>
+          <button class="swatch-btn" type="button" data-theme="light" style="--swatch: #dce3ea;" title="Studio Mist" aria-label="Studio Mist background" aria-pressed="false"></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+
+  <div id="fallbackNotice" class="fallback-notice">
+    <div>
+      <h2 style="font-family: var(--font-display); margin-bottom: 8px;">WebGL Context Unavailable</h2>
+      <p style="color: var(--text-secondary); font-size: 14px;">Please enable hardware acceleration or use a WebGL2-capable browser to inspect the 3D model.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+
+    // -------------------------------------------------------------------------
+    // 1. Software-WebGL Detection & Renderer Setup
+    // -------------------------------------------------------------------------
+    const isSoftwareGl = (() => {
+      try {
+        const probe = document.createElement('canvas');
+        const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+        if (!gl) return true;
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+        const gpu = String(gl.getParameter(param) || '');
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+      } catch {
+        return true;
+      }
+    })();
+
+    const container = document.getElementById('viewport');
+    const fallbackNotice = document.getElementById('fallbackNotice');
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: 'high-performance',
+        preserveDrawingBuffer: false
+      });
+    } catch {
+      fallbackNotice.style.display = 'flex';
+      throw new Error('WebGLRenderer failed to initialize');
+    }
+
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.16;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      fallbackNotice.style.display = 'flex';
+    });
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      fallbackNotice.style.display = 'none';
+    });
+
+    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1);
+
+    // -------------------------------------------------------------------------
+    // 2. Pure Isolated Scene (ONLY the Graphics Card)
+    // -------------------------------------------------------------------------
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c0e11);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.84;
+    pmremGenerator.dispose();
+
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.05, 60);
+    camera.position.set(3.05, 2.20, 6.10);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.0, 1.64, 0.0);
+    controls.enableDamping = !isSoftwareGl;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 1.15;
+    controls.maxDistance = 12.0;
+    controls.autoRotate = false;
+    controls.autoRotateSpeed = 1.1;
+
+    // 3-Point Warm/Cool Studio Lighting Rig + Elevated Card Ambient Fill
+    const ambientLight = new THREE.AmbientLight(0xf2f7fc, 0.72);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.35);
+    keyLight.position.set(4.0, 5.2, 4.6);
+    if (!isSoftwareGl) {
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.near = 1.0;
+      keyLight.shadow.camera.far = 15.0;
+      const d = 2.6;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d + 1.2;
+      keyLight.shadow.camera.bottom = -d + 0.5;
+      keyLight.shadow.bias = -0.0004;
+      keyLight.shadow.normalBias = 0.015;
+    }
+    scene.add(keyLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xbce0f7, 0x5c4d40, 1.18);
+    scene.add(hemiLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffcb84, 1.80);
+    rimLight.position.set(-4.2, 3.4, -3.8);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xb2d8f0, 0.95);
+    fillLight.position.set(-3.4, 1.6, 3.4);
+    scene.add(fillLight);
+
+    const backFillLight = new THREE.DirectionalLight(0xeef6ff, 0.95);
+    backFillLight.position.set(2.2, 2.2, -4.6);
+    scene.add(backFillLight);
+
+    if (!isSoftwareGl) {
+      RectAreaLightUniformsLib.init();
+      const softboxTop = new THREE.RectAreaLight(0xfff4e6, 2.6, 3.4, 1.1);
+      softboxTop.position.set(0.5, 4.5, 2.2);
+      softboxTop.lookAt(0, 1.65, 0);
+      scene.add(softboxTop);
+
+      const softboxSide = new THREE.RectAreaLight(0xcceaff, 1.7, 1.4, 3.8);
+      softboxSide.position.set(-3.2, 1.7, 1.0);
+      softboxSide.lookAt(0, 1.65, 0);
+      scene.add(softboxSide);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Exact Real-World GPU Proportions (1 unit = 100mm)
+    //    Official shroud footprint: 330mm x 127mm (ratio 2.598, matching 986x380px render!)
+    // -------------------------------------------------------------------------
+    const GPU_W = 1.11;
+    const GPU_H = 3.30;
+    const HALF_W = GPU_W / 2; // 0.555
+
+    // 3 Axial-Tech fans with raised circular frames touching each other and ALL 4 edges of the card
+    const FAN_X = 0.004;
+    const FAN_YS = [2.742, 1.650, 0.558];
+    const FAN_BORE_R = 0.506;
+    const FAN_BEZEL_R = 0.546;
+    const FAN_BLADE_R = 0.494;
+    const FAN_HUB_R = 0.148;
+
+    // 3-Tier Stepped Front Surface Topology:
+    // Outer Raised Side Rails (0.311) -> Deep Canals (0.252) -> Wide Mid-Raised Central Surface (0.284) + Raised Fan Frames (0.322)
+    const Z_BACK = -0.312;
+    const Z_PCB = -0.195;
+    const Z_HS = 0.015;
+    const Z_CANAL = 0.252;
+    const Z_CENTER_MID = 0.284;
+    const Z_OUTER_HIGH = 0.311;
+
+    function normalizePlanarUVs(geometry, minX, maxX, minY, maxY, flipU = false) {
+      const pos = geometry.attributes.position;
+      const uv = geometry.attributes.uv;
+      const spanX = maxX - minX;
+      const spanY = maxY - minY;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        let u = (x - minX) / spanX;
+        if (flipU) u = 1.0 - u;
+        const v = (y - minY) / spanY;
+        uv.setXY(i, u, v);
+      }
+      uv.needsUpdate = true;
+      geometry.computeVertexNormals();
+      return geometry;
+    }
+
+    function buildBeveledContour(target, pts, defaultR = 0.014, useCurve = false) {
+      const n = pts.length;
+      const cornerData = (i) => {
+        const prev = pts[(i - 1 + n) % n];
+        const curr = pts[i];
+        const next = pts[(i + 1) % n];
+        const r = curr.length > 2 ? curr[2] : defaultR;
+        const dx1 = prev[0] - curr[0], dy1 = prev[1] - curr[1];
+        const dx2 = next[0] - curr[0], dy2 = next[1] - curr[1];
+        const len1 = Math.hypot(dx1, dy1);
+        const len2 = Math.hypot(dx2, dy2);
+        const d = Math.min(r, len1 * 0.42, len2 * 0.42);
+        if (d < 0.0004 || len1 < 1e-6 || len2 < 1e-6) {
+          return { pIn: [curr[0], curr[1]], pCtrl: null, pOut: [curr[0], curr[1]] };
+        }
+        return {
+          pIn: [curr[0] + (dx1 / len1) * d, curr[1] + (dy1 / len1) * d],
+          pCtrl: [curr[0], curr[1]],
+          pOut: [curr[0] + (dx2 / len2) * d, curr[1] + (dy2 / len2) * d]
+        };
+      };
+
+      const first = cornerData(0);
+      target.moveTo(first.pIn[0], first.pIn[1]);
+      for (let i = 0; i < n; i++) {
+        const seg = i === 0 ? first : cornerData(i);
+        if (i > 0) target.lineTo(seg.pIn[0], seg.pIn[1]);
+        if (seg.pCtrl) {
+          if (useCurve) target.quadraticCurveTo(seg.pCtrl[0], seg.pCtrl[1], seg.pOut[0], seg.pOut[1]);
+          else target.lineTo(seg.pOut[0], seg.pOut[1]);
+        }
+      }
+      target.closePath();
+      return target;
+    }
+
+    function createBeveledShape(pts, defaultR = 0.014, useCurve = false) {
+      return buildBeveledContour(new THREE.Shape(), pts, defaultR, useCurve);
+    }
+
+    function createBeveledPath(pts, defaultR = 0.010, useCurve = false) {
+      return buildBeveledContour(new THREE.Path(), pts, defaultR, useCurve);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Procedural Canvas Drawing Helpers
+    // -------------------------------------------------------------------------
+    function drawOniWaveScroll(ctx, x, y, scale, rot, color, alpha = 0.88) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(-48, 22);
+      ctx.bezierCurveTo(-20, -10, 14, -28, 36, -8);
+      ctx.bezierCurveTo(48, 4, 38, 26, 18, 22);
+      ctx.bezierCurveTo(4, 19, 8, 2, 22, 4);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-34, 32);
+      ctx.bezierCurveTo(-4, 12, 24, 16, 54, -20);
+      ctx.bezierCurveTo(40, 14, 12, 32, -16, 38);
+      ctx.closePath();
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.fill();
+
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(-54, 4);
+      ctx.bezierCurveTo(-32, -26, 10, -46, 52, -28);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-14, -18);
+      ctx.bezierCurveTo(4, -36, 36, -38, 60, -14);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawOniFlameIcon(ctx, x, y, size, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size, size);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -20);
+      ctx.bezierCurveTo(8, -12, 14, -3, 11, 8);
+      ctx.bezierCurveTo(9, 15, 3, 20, -3, 20);
+      ctx.bezierCurveTo(-10, 20, -14, 12, -11, 4);
+      ctx.bezierCurveTo(-9, -3, -3, -7, -4, -14);
+      ctx.bezierCurveTo(-1, -11, 0, -16, 0, -20);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.moveTo(1, -5);
+      ctx.bezierCurveTo(6, 2, 4, 10, -1, 12);
+      ctx.bezierCurveTo(-4, 12, -6, 7, -2, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTufLogoCanvas(ctx, cx, cy, w, h, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = color;
+      ctx.scale(w / 100, h / 76);
+
+      ctx.beginPath();
+      ctx.moveTo(-46, -28);
+      ctx.lineTo(-10, -28);
+      ctx.lineTo(-10, 24);
+      ctx.lineTo(-22, 34);
+      ctx.lineTo(-28, 12);
+      ctx.lineTo(-28, -12);
+      ctx.lineTo(-42, -12);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-5, -28);
+      ctx.lineTo(10, -28);
+      ctx.lineTo(10, 26);
+      ctx.lineTo(2, 35);
+      ctx.lineTo(-5, 26);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(15, -28);
+      ctx.lineTo(48, -28);
+      ctx.lineTo(42, -13);
+      ctx.lineTo(28, -13);
+      ctx.lineTo(28, -4);
+      ctx.lineTo(41, -4);
+      ctx.lineTo(36, 9);
+      ctx.lineTo(28, 9);
+      ctx.lineTo(28, 22);
+      ctx.lineTo(15, 32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawOnimushaVerticalTitle(ctx, x, y, scale, color, includeSubtitle = true) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.save();
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = '900 48px "Noto Serif JP", Georgia, "Times New Roman", serif';
+      ctx.fillText('鬼武者', 0, -14);
+
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-78, -22);
+      ctx.quadraticCurveTo(0, -30, 84, -12);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      ctx.font = '700 18px "Outfit", Arial, sans-serif';
+      ctx.fillText('O N I M U S H A', 0, 20);
+      if (includeSubtitle) {
+        ctx.font = '600 9.5px "Outfit", Arial, sans-serif';
+        ctx.globalAlpha = 0.88;
+        ctx.fillText('W A Y   O F   T H E   S W O R D', 0, 35);
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function createAnodizedMetalBase(w, h, topHex, midHex, botHex) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, topHex);
+      grad.addColorStop(0.45, midHex);
+      grad.addColorStop(1, botHex);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Anodized bead-blasted metallic micro-grain
+      const img = ctx.getImageData(0, 0, w, h);
+      const data = img.data;
+      let seed = 1337;
+      for (let i = 0; i < data.length; i += 4) {
+        seed = (seed * 1664525 + 1013904223) | 0;
+        const n = ((seed >>> 24) - 128) * 0.095;
+        data[i]     = Math.max(0, Math.min(255, data[i] + n * 0.85));
+        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n));
+        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 1.08));
+      }
+      ctx.putImageData(img, 0, 0);
+
+      // Crisp directional hairline brushed-metal grain
+      for (let i = 0; i < 22000; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const len = 18 + Math.random() * 96;
+        ctx.strokeStyle = Math.random() > 0.48 ? 'rgba(180,232,255,0.048)' : 'rgba(4,14,22,0.068)';
+        ctx.lineWidth = Math.random() > 0.78 ? 1.4 : 0.9;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + len);
+        ctx.stroke();
+      }
+      return c;
+    }
+
+    function createAnodizedDetailTextures() {
+      const S = 512;
+      const bC = document.createElement('canvas');
+      bC.width = S; bC.height = S;
+      const bCtx = bC.getContext('2d');
+      bCtx.fillStyle = '#808080';
+      bCtx.fillRect(0, 0, S, S);
+
+      const bImg = bCtx.getImageData(0, 0, S, S);
+      const bData = bImg.data;
+      let seed = 4242;
+      for (let i = 0; i < bData.length; i += 4) {
+        seed = (seed * 1664525 + 1013904223) | 0;
+        const v = Math.max(0, Math.min(255, 128 + (((seed >>> 24) - 128) * 0.28)));
+        bData[i] = v; bData[i + 1] = v; bData[i + 2] = v;
+      }
+      bCtx.putImageData(bImg, 0, 0);
+
+      for (let i = 0; i < 4200; i++) {
+        const x = Math.random() * S;
+        const y = Math.random() * S;
+        const len = 16 + Math.random() * 68;
+        bCtx.strokeStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.18)';
+        bCtx.lineWidth = 1;
+        bCtx.beginPath();
+        bCtx.moveTo(x, y);
+        bCtx.lineTo(x, y + len);
+        bCtx.stroke();
+      }
+
+      const rC = document.createElement('canvas');
+      rC.width = S; rC.height = S;
+      const rCtx = rC.getContext('2d');
+      rCtx.fillStyle = '#c4c4c4';
+      rCtx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 3600; i++) {
+        const x = Math.random() * S;
+        const y = Math.random() * S;
+        const len = 14 + Math.random() * 58;
+        rCtx.strokeStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.16)';
+        rCtx.lineWidth = 1;
+        rCtx.beginPath();
+        rCtx.moveTo(x, y);
+        rCtx.lineTo(x, y + len);
+        rCtx.stroke();
+      }
+
+      const bumpMap = new THREE.CanvasTexture(bC);
+      bumpMap.wrapS = THREE.RepeatWrapping;
+      bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.repeat.set(3, 7);
+      bumpMap.anisotropy = maxAnisotropy;
+
+      const roughnessMap = new THREE.CanvasTexture(rC);
+      roughnessMap.wrapS = THREE.RepeatWrapping;
+      roughnessMap.wrapT = THREE.RepeatWrapping;
+      roughnessMap.repeat.set(3, 7);
+      roughnessMap.anisotropy = maxAnisotropy;
+
+      return { bumpMap, roughnessMap };
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. High-Resolution Procedural Textures (Calibrated for 1.11 x 3.30 Front!)
+    // -------------------------------------------------------------------------
+    function createShroudTextures() {
+      const W = 1024, H = 2680;
+      const colCanvas = createAnodizedMetalBase(W, H, '#1a526e', '#226486', '#10364a');
+      const ctx = colCanvas.getContext('2d');
+
+      const roughCanvas = document.createElement('canvas');
+      roughCanvas.width = W; roughCanvas.height = H;
+      const rCtx = roughCanvas.getContext('2d');
+      rCtx.fillStyle = '#c4c4c4';
+      rCtx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 6000; i++) {
+        const rx = Math.random() * W, ry = Math.random() * H;
+        rCtx.strokeStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.10)';
+        rCtx.lineWidth = 1;
+        rCtx.beginPath();
+        rCtx.moveTo(rx, ry);
+        rCtx.lineTo(rx, ry + 18 + Math.random() * 54);
+        rCtx.stroke();
+      }
+
+      // Subtle deeper steel shading inside the two flanking canals (x in [-0.285..-0.230] and [+0.226..+0.281])
+      const canalGrad = ctx.createLinearGradient(0, 0, W, 0);
+      canalGrad.addColorStop(0.00, 'rgba(0,0,0,0)');
+      canalGrad.addColorStop(0.23, 'rgba(0,0,0,0)');
+      canalGrad.addColorStop(0.25, 'rgba(6, 16, 24, 0.34)');
+      canalGrad.addColorStop(0.29, 'rgba(6, 16, 24, 0.32)');
+      canalGrad.addColorStop(0.31, 'rgba(18, 44, 62, 0.06)');
+      canalGrad.addColorStop(0.69, 'rgba(18, 44, 62, 0.06)');
+      canalGrad.addColorStop(0.71, 'rgba(6, 16, 24, 0.32)');
+      canalGrad.addColorStop(0.75, 'rgba(6, 16, 24, 0.34)');
+      canalGrad.addColorStop(0.77, 'rgba(0,0,0,0)');
+      canalGrad.addColorStop(1.00, 'rgba(0,0,0,0)');
+      ctx.fillStyle = canalGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Authentic Onimusha Pine-Branch & Swirling Oni-Mist Surface Artwork
+      function createOnimushaPatternCanvas() {
+        const PW = 420, PH = 1360; // 1000 px per world unit: x=u in [0..0.42] inward from outer edge, y=v in [0..1.36]
+        const pC = document.createElement('canvas');
+        pC.width = PW; pC.height = PH;
+        const p = pC.getContext('2d');
+
+        const toPx = (u, v) => [u * 1000, (1.36 - v) * 1000];
+
+        // Tapered organic fluid ribbon helper (cubic spine with variable width & jagged feathering)
+        function drawOrganicRibbon(pts, widths, color, alpha, seedBase) {
+          const leftPts = [], rightPts = [];
+          const n = pts.length;
+          for (let i = 0; i < n; i++) {
+            const prev = pts[Math.max(0, i - 1)];
+            const next = pts[Math.min(n - 1, i + 1)];
+            let tx = next[0] - prev[0], ty = next[1] - prev[1];
+            const len = Math.hypot(tx, ty) || 1;
+            tx /= len; ty /= len;
+            const nx = -ty, ny = tx;
+            const jitter = Math.sin(i * 2.3 + seedBase) * widths[i] * 0.16;
+            const w = widths[i] * 0.5;
+            leftPts.push([pts[i][0] + nx * (w + jitter), pts[i][1] + ny * (w + jitter)]);
+            rightPts.push([pts[i][0] - nx * (w - jitter * 0.7), pts[i][1] - ny * (w - jitter * 0.7)]);
+          }
+          p.save();
+          p.globalAlpha = alpha;
+          p.fillStyle = color;
+          p.beginPath();
+          const p0 = toPx(leftPts[0][0], leftPts[0][1]);
+          p.moveTo(p0[0], p0[1]);
+          for (let i = 1; i < n; i++) {
+            const prev = toPx(leftPts[i - 1][0], leftPts[i - 1][1]);
+            const cur = toPx(leftPts[i][0], leftPts[i][1]);
+            p.quadraticCurveTo(prev[0], prev[1], (prev[0] + cur[0]) * 0.5, (prev[1] + cur[1]) * 0.5);
+          }
+          const tip = toPx(pts[n - 1][0], pts[n - 1][1]);
+          p.lineTo(tip[0], tip[1]);
+          for (let i = n - 1; i >= 0; i--) {
+            const cur = toPx(rightPts[i][0], rightPts[i][1]);
+            if (i === n - 1) p.lineTo(cur[0], cur[1]);
+            else {
+              const next = toPx(rightPts[i + 1][0], rightPts[i + 1][1]);
+              p.quadraticCurveTo(next[0], next[1], (next[0] + cur[0]) * 0.5, (next[1] + cur[1]) * 0.5);
+            }
+          }
+          p.closePath();
+          p.fill();
+          p.restore();
+        }
+
+        // Star-like Japanese pine-needle cluster (matsu)
+        function drawPineCluster(u, v, rad, baseAng, needles, color, alpha) {
+          const [cx, cy] = toPx(u, v);
+          const rPx = rad * 1000;
+          p.save();
+          p.translate(cx, cy);
+          p.rotate(baseAng);
+          p.globalAlpha = alpha;
+          p.fillStyle = color;
+          for (let k = 0; k < needles; k++) {
+            const a = (k / needles) * Math.PI * 1.65 - Math.PI * 0.82 + Math.sin(k * 3.1) * 0.10;
+            const len = rPx * (0.72 + ((k * 7) % 5) * 0.08);
+            const thick = rPx * 0.11;
+            p.save();
+            p.rotate(a);
+            p.beginPath();
+            p.moveTo(0, -thick * 0.5);
+            p.lineTo(len, 0);
+            p.lineTo(0, thick * 0.5);
+            p.lineTo(-rPx * 0.10, 0);
+            p.closePath();
+            p.fill();
+            p.restore();
+          }
+          p.restore();
+        }
+
+        // Gnarled pine twig path
+        function drawPineTwig(pts, thickStart, thickEnd, color, alpha) {
+          p.save();
+          p.globalAlpha = alpha;
+          p.strokeStyle = color;
+          p.lineCap = 'round';
+          p.lineJoin = 'round';
+          for (let i = 0; i < pts.length - 1; i++) {
+            const [x0, y0] = toPx(pts[i][0], pts[i][1]);
+            const [x1, y1] = toPx(pts[i + 1][0], pts[i + 1][1]);
+            const t = i / (pts.length - 1);
+            p.lineWidth = (thickStart * (1 - t) + thickEnd * t) * 1000;
+            p.beginPath();
+            p.moveTo(x0, y0);
+            p.lineTo(x1, y1);
+            p.stroke();
+          }
+          p.restore();
+        }
+
+        const mistDeep = '#358ead';
+        const mistMid  = '#4bb5d6';
+        const mistHi   = '#7be0fa';
+
+        // 1. Soft atmospheric secondary mist ribbons (underlayer across spandrel & rail)
+        drawOrganicRibbon(
+          [[0.01, 0.12], [0.06, 0.28], [0.11, 0.44], [0.18, 0.58], [0.24, 0.72], [0.18, 0.86], [0.08, 1.02], [0.03, 1.18]],
+          [0.016, 0.042, 0.064, 0.072, 0.056, 0.044, 0.030, 0.008],
+          mistDeep, 0.55, 1.2
+        );
+        drawOrganicRibbon(
+          [[0.08, 0.24], [0.14, 0.36], [0.23, 0.46], [0.30, 0.58], [0.26, 0.69], [0.19, 0.76]],
+          [0.010, 0.032, 0.046, 0.038, 0.024, 0.006],
+          mistDeep, 0.52, 2.7
+        );
+        drawOrganicRibbon(
+          [[0.03, 0.66], [0.10, 0.74], [0.19, 0.81], [0.27, 0.90], [0.21, 0.99], [0.12, 1.04]],
+          [0.012, 0.038, 0.052, 0.036, 0.022, 0.006],
+          mistDeep, 0.52, 4.1
+        );
+
+        // 2. Primary sweeping diagonal Oni-mist river (matches closeup image_b83f6ff4.png)
+        drawOrganicRibbon(
+          [[0.015, 0.14], [0.055, 0.26], [0.105, 0.39], [0.120, 0.52], [0.085, 0.66], [0.062, 0.81], [0.048, 0.96], [0.030, 1.12], [0.015, 1.24]],
+          [0.012, 0.034, 0.054, 0.062, 0.052, 0.060, 0.046, 0.022, 0.005],
+          mistMid, 0.84, 0.5
+        );
+
+        // Bright foil crest along center ridge / chamfer edge
+        drawOrganicRibbon(
+          [[0.032, 0.24], [0.088, 0.38], [0.112, 0.51], [0.076, 0.68], [0.058, 0.84], [0.042, 0.98], [0.024, 1.10]],
+          [0.008, 0.024, 0.032, 0.026, 0.034, 0.022, 0.006],
+          mistHi, 0.62, 3.4
+        );
+
+        // Forked S-curving mist tongues diving deep into the inter-fan spandrel valley (u = 0.12..0.33, v = 0.44..0.96)
+        drawOrganicRibbon(
+          [[0.105, 0.44], [0.165, 0.50], [0.235, 0.54], [0.295, 0.60], [0.275, 0.68], [0.215, 0.72]],
+          [0.020, 0.038, 0.042, 0.028, 0.016, 0.004],
+          mistMid, 0.78, 5.1
+        );
+        drawOrganicRibbon(
+          [[0.095, 0.58], [0.155, 0.63], [0.205, 0.69], [0.235, 0.76], [0.195, 0.82], [0.155, 0.80]],
+          [0.014, 0.026, 0.030, 0.022, 0.012, 0.004],
+          mistMid, 0.76, 6.2
+        );
+        drawOrganicRibbon(
+          [[0.072, 0.74], [0.140, 0.79], [0.215, 0.83], [0.275, 0.88], [0.245, 0.94], [0.175, 0.95]],
+          [0.016, 0.030, 0.034, 0.024, 0.014, 0.004],
+          mistMid, 0.80, 7.3
+        );
+        drawOrganicRibbon(
+          [[0.062, 0.88], [0.115, 0.95], [0.155, 1.02], [0.125, 1.09], [0.078, 1.12]],
+          [0.012, 0.022, 0.020, 0.012, 0.004],
+          mistMid, 0.74, 8.4
+        );
+
+        // Organic negative-space smoky cutouts inside the thick mist bands
+        p.save();
+        p.globalCompositeOperation = 'destination-out';
+        const cutouts = [
+          [[0.088, 0.36], [0.118, 0.45], [0.105, 0.56], [0.076, 0.47]],
+          [[0.062, 0.70], [0.084, 0.78], [0.068, 0.87], [0.050, 0.79]],
+          [[0.165, 0.52], [0.220, 0.56], [0.255, 0.62], [0.195, 0.59]],
+          [[0.145, 0.81], [0.198, 0.85], [0.230, 0.89], [0.172, 0.87]],
+          [[0.040, 0.94], [0.062, 1.00], [0.050, 1.07], [0.032, 1.01]]
+        ];
+        cutouts.forEach((poly) => {
+          p.beginPath();
+          poly.forEach(([cu, cv], idx) => {
+            const [px, py] = toPx(cu, cv);
+            if (idx === 0) p.moveTo(px, py);
+            else p.lineTo(px, py);
+          });
+          p.closePath();
+          p.fill();
+        });
+        p.restore();
+
+        // 3. Gnarled Pine Branches & Crisp Star-Fan Pine Needle Clusters (left & right ends of rail)
+        drawPineTwig([[0.010, 0.06], [0.038, 0.14], [0.026, 0.22], [0.058, 0.30], [0.092, 0.36]], 0.008, 0.003, mistMid, 0.86);
+        drawPineTwig([[0.032, 0.16], [0.072, 0.21], [0.115, 0.25]], 0.005, 0.002, mistMid, 0.80);
+        drawPineTwig([[0.012, 0.88], [0.038, 0.96], [0.024, 1.05], [0.055, 1.13], [0.032, 1.21]], 0.008, 0.003, mistMid, 0.86);
+        drawPineTwig([[0.036, 0.97], [0.082, 1.03], [0.118, 1.08]], 0.005, 0.002, mistDeep, 0.78);
+
+        const clusters = [
+          [0.028, 0.11, 0.024, 0.3, 8, mistMid, 0.88],
+          [0.066, 0.19, 0.026, -0.4, 9, mistHi, 0.82],
+          [0.116, 0.25, 0.022, 0.6, 7, mistMid, 0.85],
+          [0.032, 0.26, 0.025, 1.2, 8, mistDeep, 0.80],
+          [0.088, 0.35, 0.028, -0.8, 9, mistHi, 0.78],
+          [0.185, 0.48, 0.021, 0.4, 7, mistHi, 0.75],
+          [0.245, 0.57, 0.020, 1.1, 7, mistMid, 0.82],
+          [0.035, 0.91, 0.025, -0.3, 8, mistMid, 0.88],
+          [0.076, 1.01, 0.027, 0.5, 9, mistHi, 0.82],
+          [0.118, 1.08, 0.023, -0.9, 7, mistMid, 0.84],
+          [0.028, 1.10, 0.024, 1.4, 8, mistDeep, 0.78],
+          [0.056, 1.16, 0.022, 0.2, 7, mistMid, 0.84],
+          [0.032, 1.23, 0.019, -0.5, 6, mistHi, 0.76]
+        ];
+        clusters.forEach(([cu, cv, cr, ca, cn, cc, calp]) => drawPineCluster(cu, cv, cr, ca, cn, cc, calp));
+
+        // Subtle dry-brush mist flecks around ribbon tails
+        p.save();
+        p.fillStyle = mistHi;
+        for (let f = 0; f < 46; f++) {
+          const fu = 0.02 + ((f * 19) % 27) * 0.010;
+          const fv = 0.14 + ((f * 37) % 108) * 0.010;
+          const [fx, fy] = toPx(fu, fv);
+          p.globalAlpha = 0.35 + (f % 4) * 0.12;
+          p.beginPath();
+          p.arc(fx, fy, 1.6 + (f % 3) * 1.1, 0, Math.PI * 2);
+          p.fill();
+        }
+        p.restore();
+
+        return pC;
+      }
+
+      const oniPatCanvas = createOnimushaPatternCanvas();
+      const oniRoughCanvas = document.createElement('canvas');
+      oniRoughCanvas.width = oniPatCanvas.width;
+      oniRoughCanvas.height = oniPatCanvas.height;
+      const orCtx = oniRoughCanvas.getContext('2d');
+      orCtx.drawImage(oniPatCanvas, 0, 0);
+      orCtx.globalCompositeOperation = 'source-in';
+      orCtx.fillStyle = '#8c8c8c';
+      orCtx.fillRect(0, 0, oniRoughCanvas.width, oniRoughCanvas.height);
+
+      const xToS = (wx) => ((wx + HALF_W) / (2 * HALF_W)) * W;
+      const yToS = (wy) => (1 - wy / GPU_H) * H;
+      const patDestW = xToS(-0.145) - xToS(-0.565);
+      const patDestH = yToS(0.42) - yToS(1.78);
+
+      // Zone 1: Left (-X Spine) lower rail & wide spandrel between I/O Fan 3 & Mid Fan 2
+      ctx.save();
+      ctx.globalAlpha = 0.88;
+      ctx.drawImage(oniPatCanvas, xToS(-0.565), yToS(1.78), patDestW, patDestH);
+      ctx.restore();
+
+      rCtx.save();
+      rCtx.globalAlpha = 0.65;
+      rCtx.drawImage(oniRoughCanvas, xToS(-0.565), yToS(1.78), patDestW, patDestH);
+      rCtx.restore();
+
+      // Zone 2: Right (+X PCIe) upper rail & wide spandrel between Mid Fan 2 & Tail Fan 1 (180° rotated)
+      ctx.save();
+      ctx.translate(xToS(0.565), yToS(1.52));
+      ctx.rotate(Math.PI);
+      ctx.globalAlpha = 0.88;
+      ctx.drawImage(oniPatCanvas, 0, 0, patDestW, patDestH);
+      ctx.restore();
+
+      rCtx.save();
+      rCtx.translate(xToS(0.565), yToS(1.52));
+      rCtx.rotate(Math.PI);
+      rCtx.globalAlpha = 0.65;
+      rCtx.drawImage(oniRoughCanvas, 0, 0, patDestW, patDestH);
+      rCtx.restore();
+
+      // Vertical Gold "TUF GAMING" on Left (-X Spine) Raised Rail (between Mid Fan 2 & Tail Fan 1)
+      ctx.save();
+      ctx.translate(124, 898);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#e8ba4a';
+      ctx.font = '800 32px "Outfit", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TUF GAMING', 0, 0);
+      ctx.restore();
+
+      rCtx.save();
+      rCtx.translate(124, 898);
+      rCtx.rotate(-Math.PI / 2);
+      rCtx.fillStyle = '#848484';
+      rCtx.font = '800 32px "Outfit", Arial, sans-serif';
+      rCtx.textAlign = 'center';
+      rCtx.textBaseline = 'middle';
+      rCtx.fillText('TUF GAMING', 0, 0);
+      rCtx.restore();
+
+      // Right (+X PCIe) Raised Spandrel: "鬼武者 ONIMUSHA WAY OF THE SWORD" (between Fan 2 & 3)
+      drawOnimushaVerticalTitle(ctx, 896, 1785, 0.86, '#e2b54d', true);
+      drawOnimushaVerticalTitle(rCtx, 896, 1785, 0.86, '#848484', true);
+
+      const map = new THREE.CanvasTexture(colCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = maxAnisotropy;
+
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      roughnessMap.anisotropy = maxAnisotropy;
+
+      return { map, roughnessMap };
+    }
+
+    function createFanBezelTexture(labelAngleRad) {
+      const S = 1024;
+      const c = document.createElement('canvas');
+      c.width = S; c.height = S;
+      const ctx = c.getContext('2d');
+      const cx = S / 2, cy = S / 2;
+
+      ctx.fillStyle = '#123c52';
+      ctx.fillRect(0, 0, S, S);
+
+      const ringGrad = ctx.createRadialGradient(cx, cy, S * 0.40, cx, cy, S * 0.50);
+      ringGrad.addColorStop(0, '#0b2635');
+      ringGrad.addColorStop(0.28, '#1e5a78');
+      ringGrad.addColorStop(0.74, '#15435b');
+      ringGrad.addColorStop(1, '#091e2a');
+      ctx.fillStyle = ringGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, S * 0.50, 0, Math.PI * 2);
+      ctx.fill();
+
+      const count = 28;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const diff = Math.abs(Math.atan2(Math.sin(a - labelAngleRad), Math.cos(a - labelAngleRad)));
+        if (diff < 0.30) continue;
+        const rx = cx + Math.cos(a) * (S * 0.458);
+        const ry = cy + Math.sin(a) * (S * 0.458);
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.rotate(a + Math.PI / 2);
+        ctx.strokeStyle = '#0e1f2a';
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.moveTo(-20, 4);
+        ctx.bezierCurveTo(-9, -10, 8, -10, 15, 2);
+        ctx.bezierCurveTo(19, 8, 11, 13, 5, 8);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(115, 206, 236, 0.38)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const letters = 'ONIMUSHA';
+      ctx.save();
+      ctx.fillStyle = '#cfa95c';
+      ctx.font = '700 20px "Outfit", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const step = 0.058;
+      const isBottomArc = Math.sin(labelAngleRad) > 0.5;
+      const startA = isBottomArc
+        ? labelAngleRad + ((letters.length - 1) * step) / 2
+        : labelAngleRad - ((letters.length - 1) * step) / 2;
+      for (let i = 0; i < letters.length; i++) {
+        const a = isBottomArc ? startA - i * step : startA + i * step;
+        const lx = cx + Math.cos(a) * (S * 0.460);
+        const ly = cy + Math.sin(a) * (S * 0.460);
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(isBottomArc ? a - Math.PI / 2 : a + Math.PI / 2);
+        ctx.fillText(letters[i], 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+      return tex;
+    }
+
+    function createFanHubTexture(mode) {
+      const S = 512;
+      const c = document.createElement('canvas');
+      c.width = S; c.height = S;
+      const ctx = c.getContext('2d');
+      const cx = S / 2, cy = S / 2;
+
+      if (mode === 'tuf') {
+        const bg = ctx.createRadialGradient(cx, cy, 8, cx, cy, S * 0.5);
+        bg.addColorStop(0, '#2a2d32');
+        bg.addColorStop(0.74, '#1b1d21');
+        bg.addColorStop(1, '#101215');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, S, S);
+
+        for (let r = 16; r < 244; r += 3) {
+          ctx.strokeStyle = r % 6 === 0 ? 'rgba(255,255,255,0.032)' : 'rgba(0,0,0,0.10)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#d4a644';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 224, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(212, 166, 68, 0.62)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 182, 0, Math.PI * 2);
+        ctx.stroke();
+
+        drawTufLogoCanvas(ctx, cx, cy, 200, 155, '#cfa852');
+      } else if (mode === 'orb') {
+        const bg = ctx.createRadialGradient(cx, cy, 6, cx, cy, 236);
+        bg.addColorStop(0, '#daf8ff');
+        bg.addColorStop(0.18, '#53c8ff');
+        bg.addColorStop(0.50, '#135994');
+        bg.addColorStop(0.80, '#071b2e');
+        bg.addColorStop(1, '#040910');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, S, S);
+
+        for (let i = 0; i < 160; i++) {
+          const a = (i / 160) * Math.PI * 2 + (Math.random() - 0.5) * 0.035;
+          const r1 = 14 + Math.random() * 28;
+          const r2 = 125 + Math.random() * 88;
+          ctx.strokeStyle = i % 3 === 0 ? 'rgba(220, 250, 255, 0.62)' : 'rgba(72, 198, 248, 0.36)';
+          ctx.lineWidth = 1.2 + Math.random() * 2.0;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#e0b34c';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 232, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#111316';
+        ctx.fillRect(0, 0, S, S);
+
+        ctx.strokeStyle = '#d4a644';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 224, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(212, 166, 68, 0.62)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 182, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e4b752';
+        ctx.font = 'italic 900 72px "Outfit", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ASUS', cx, cy + 2);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+      return tex;
+    }
+
+    function drawBackplateWarrior(wCtx, wRoughCtx) {
+      const W = 1100, H = 1000;
+      const orbX = 520, orbY = 365;
+
+      // 1. Deep charcoal sumi-e ink silhouette (samurai head/helmet crest, sode shoulders, flowing haori/armor)
+      wCtx.save();
+      const bodyGrad = wCtx.createLinearGradient(240, 80, 960, 880);
+      bodyGrad.addColorStop(0, '#2a2e35');
+      bodyGrad.addColorStop(0.45, '#1a1d22');
+      bodyGrad.addColorStop(1, '#101216');
+      wCtx.fillStyle = bodyGrad;
+
+      wCtx.beginPath();
+      wCtx.moveTo(45, 0);
+      wCtx.lineTo(745, 0);
+      wCtx.quadraticCurveTo(790, 95, 835, 170);
+      wCtx.lineTo(955, 175);
+      wCtx.lineTo(1055, 225);
+      wCtx.quadraticCurveTo(995, 360, 920, 445);
+      wCtx.quadraticCurveTo(885, 580, 860, 695);
+      wCtx.quadraticCurveTo(790, 815, 675, 895);
+      wCtx.lineTo(660, 965);
+      wCtx.quadraticCurveTo(510, 995, 365, 975);
+      wCtx.lineTo(340, 895);
+      wCtx.quadraticCurveTo(255, 845, 200, 745);
+      wCtx.quadraticCurveTo(135, 645, 145, 520);
+      wCtx.quadraticCurveTo(155, 420, 240, 325);
+      wCtx.lineTo(125, 140);
+      wCtx.closePath();
+      wCtx.fill();
+
+      // Sumi-e dry-brush ink streaks along outer cloak edges
+      for (let i = 0; i < 42; i++) {
+        const a = -0.35 + (i / 42) * 1.4;
+        const bx = 760 + Math.cos(a) * (120 + (i % 5) * 35);
+        const by = 220 + Math.sin(a) * (140 + (i % 3) * 45);
+        wCtx.strokeStyle = i % 2 === 0 ? 'rgba(18, 21, 26, 0.78)' : 'rgba(42, 48, 56, 0.45)';
+        wCtx.lineWidth = 4 + (i % 4) * 3;
+        wCtx.lineCap = 'round';
+        wCtx.beginPath();
+        wCtx.moveTo(bx - 55, by - 12);
+        wCtx.quadraticCurveTo(bx, by, bx + 48 + (i % 6) * 10, by + 18);
+        wCtx.stroke();
+      }
+      wCtx.restore();
+
+      // 2. Samurai Kabuto / Head Profile & Shoulder Sode Armor Plates (upper-right behind orb)
+      wCtx.save();
+      // Helmet crest / brow shadow
+      const helmGrad = wCtx.createLinearGradient(500, 15, 760, 210);
+      helmGrad.addColorStop(0, '#444850');
+      helmGrad.addColorStop(0.55, '#1d2026');
+      helmGrad.addColorStop(1, '#0e1014');
+      wCtx.fillStyle = helmGrad;
+      wCtx.beginPath();
+      wCtx.moveTo(420, 0);
+      wCtx.lineTo(680, 0);
+      wCtx.quadraticCurveTo(735, 85, 725, 165);
+      wCtx.lineTo(540, 195);
+      wCtx.quadraticCurveTo(455, 130, 420, 0);
+      wCtx.closePath();
+      wCtx.fill();
+
+      // Metallic rim highlights on helmet / collar plates
+      wCtx.strokeStyle = 'rgba(205, 190, 150, 0.48)';
+      wCtx.lineWidth = 3.2;
+      wCtx.beginPath();
+      wCtx.moveTo(455, 18);
+      wCtx.quadraticCurveTo(545, 78, 665, 55);
+      wCtx.moveTo(510, 96);
+      wCtx.quadraticCurveTo(620, 128, 705, 102);
+      wCtx.stroke();
+
+      // Lamellar Shoulder Sode & Chest Plates (right/lower-right torso)
+      for (let tier = 0; tier < 6; tier++) {
+        const ty = 435 + tier * 76;
+        const tx0 = 505 - tier * 18;
+        const tx1 = 875 - tier * 24;
+        const pGrad = wCtx.createLinearGradient(tx0, ty, tx1, ty + 62);
+        pGrad.addColorStop(0, '#36393f');
+        pGrad.addColorStop(0.45, '#1b1e23');
+        pGrad.addColorStop(1, '#0f1115');
+        wCtx.fillStyle = pGrad;
+        wCtx.beginPath();
+        wCtx.moveTo(tx0, ty);
+        wCtx.quadraticCurveTo((tx0 + tx1) * 0.5, ty + 32, tx1, ty - 14);
+        wCtx.lineTo(tx1 - 14, ty + 52);
+        wCtx.quadraticCurveTo((tx0 + tx1) * 0.5, ty + 94, tx0 + 8, ty + 58);
+        wCtx.closePath();
+        wCtx.fill();
+
+        wCtx.strokeStyle = tier % 2 === 0 ? 'rgba(198, 174, 122, 0.52)' : 'rgba(135, 146, 156, 0.35)';
+        wCtx.lineWidth = 2.6;
+        wCtx.beginPath();
+        wCtx.moveTo(tx0 + 6, ty + 56);
+        wCtx.quadraticCurveTo((tx0 + tx1) * 0.5, ty + 92, tx1 - 14, ty + 52);
+        wCtx.stroke();
+
+        // Armor lacing rivets (odoshi)
+        for (let r = 0; r < 5; r++) {
+          const rx = tx0 + 55 + r * ((tx1 - tx0 - 95) / 4);
+          const ry = ty + 32 + Math.sin(r * 0.8) * 10;
+          wCtx.fillStyle = 'rgba(182, 152, 92, 0.65)';
+          wCtx.fillRect(rx - 3, ry - 9, 6, 18);
+        }
+      }
+
+      // Lower waist kusazuri tassets
+      const skirtGrad = wCtx.createLinearGradient(340, 840, 650, 975);
+      skirtGrad.addColorStop(0, '#34363c');
+      skirtGrad.addColorStop(0.5, '#1d2025');
+      skirtGrad.addColorStop(1, '#101215');
+      wCtx.fillStyle = skirtGrad;
+      wCtx.beginPath();
+      wCtx.moveTo(355, 865);
+      wCtx.quadraticCurveTo(510, 895, 670, 850);
+      wCtx.lineTo(648, 962);
+      wCtx.quadraticCurveTo(500, 992, 368, 968);
+      wCtx.closePath();
+      wCtx.fill();
+      wCtx.strokeStyle = 'rgba(204, 182, 130, 0.48)';
+      wCtx.lineWidth = 3;
+      wCtx.stroke();
+      wCtx.restore();
+
+      // 3. Diagonal Katana Hilt (Tsuka) & Handguard (Tsuba) at upper-left
+      wCtx.save();
+      wCtx.translate(155, 125);
+      wCtx.rotate(0.96); // angled from top-left down toward chest
+      const hiltGrad = wCtx.createLinearGradient(0, -32, 0, 32);
+      hiltGrad.addColorStop(0, '#625d54');
+      hiltGrad.addColorStop(0.35, '#2b2824');
+      hiltGrad.addColorStop(1, '#141312');
+      wCtx.fillStyle = hiltGrad;
+      wCtx.fillRect(-200, -29, 340, 58);
+
+      // Diamond tsuka-ito cord wraps along katana grip
+      for (let k = -175; k < 120; k += 28) {
+        wCtx.fillStyle = '#d4c39a';
+        wCtx.beginPath();
+        wCtx.moveTo(k, -12);
+        wCtx.lineTo(k + 11, 0);
+        wCtx.lineTo(k, 12);
+        wCtx.lineTo(k - 11, 0);
+        wCtx.closePath();
+        wCtx.fill();
+
+        wCtx.strokeStyle = '#181614';
+        wCtx.lineWidth = 5;
+        wCtx.beginPath();
+        wCtx.moveTo(k - 14, -29);
+        wCtx.lineTo(k + 14, 29);
+        wCtx.moveTo(k + 14, -29);
+        wCtx.lineTo(k - 14, 29);
+        wCtx.stroke();
+      }
+      // Bronze Fuchi collar & Tsuba handguard
+      wCtx.fillStyle = '#9e8859';
+      wCtx.fillRect(128, -32, 18, 64);
+      const tsubaGrad = wCtx.createLinearGradient(142, -58, 168, 58);
+      tsubaGrad.addColorStop(0, '#dfca95');
+      tsubaGrad.addColorStop(0.45, '#7e6d48');
+      tsubaGrad.addColorStop(1, '#26221c');
+      wCtx.fillStyle = tsubaGrad;
+      wCtx.beginPath();
+      wCtx.ellipse(154, 0, 16, 62, 0, 0, Math.PI * 2);
+      wCtx.fill();
+      wCtx.strokeStyle = 'rgba(255, 238, 195, 0.55)';
+      wCtx.lineWidth = 2.5;
+      wCtx.stroke();
+      wCtx.restore();
+
+      // 4. Thrusting Armored Oni Gauntlet (center-left wrapping around the Oni Soul Eye)
+      wCtx.save();
+      // Gauntlet forearm & wrist cuff
+      const gaunGrad = wCtx.createRadialGradient(380, 490, 40, 390, 520, 340);
+      gaunGrad.addColorStop(0, '#4d5056');
+      gaunGrad.addColorStop(0.48, '#282b31');
+      gaunGrad.addColorStop(1, '#121418');
+      wCtx.fillStyle = gaunGrad;
+      wCtx.beginPath();
+      wCtx.moveTo(315, 245);
+      wCtx.quadraticCurveTo(465, 200, 625, 295);
+      wCtx.quadraticCurveTo(680, 455, 585, 615);
+      wCtx.quadraticCurveTo(455, 765, 275, 745);
+      wCtx.quadraticCurveTo(165, 685, 165, 525);
+      wCtx.quadraticCurveTo(175, 365, 315, 245);
+      wCtx.closePath();
+      wCtx.fill();
+
+      // Sculpted bronze/silver filigree plates on gauntlet fingers & knuckle ridges
+      const fingerSpecs = [
+        [205, 395, 125, 42, -0.58],
+        [185, 475, 138, 44, -0.32],
+        [195, 560, 140, 44, -0.06],
+        [235, 645, 126, 40, 0.24]
+      ];
+      fingerSpecs.forEach(([fx, fy, fw, fh, rot]) => {
+        wCtx.save();
+        wCtx.translate(fx, fy);
+        wCtx.rotate(rot);
+        const fg = wCtx.createLinearGradient(-fw * 0.5, -fh * 0.5, fw * 0.5, fh * 0.5);
+        fg.addColorStop(0, '#b9a77c');
+        fg.addColorStop(0.32, '#45484e');
+        fg.addColorStop(0.75, '#1d2025');
+        fg.addColorStop(1, '#8c7d5a');
+        wCtx.fillStyle = fg;
+        wCtx.beginPath();
+        wCtx.roundRect(-fw * 0.5, -fh * 0.5, fw, fh, 16);
+        wCtx.fill();
+        wCtx.strokeStyle = 'rgba(235, 218, 172, 0.62)';
+        wCtx.lineWidth = 2.4;
+        wCtx.stroke();
+
+        // Clawed tip rivet & bronze scrollwork
+        wCtx.fillStyle = '#d4be88';
+        wCtx.beginPath();
+        wCtx.arc(-fw * 0.34, 0, 6, 0, Math.PI * 2);
+        wCtx.fill();
+        wCtx.restore();
+      });
+
+      // Ornate Oni armor relief swirls around gauntlet backplate
+      wCtx.strokeStyle = 'rgba(196, 174, 124, 0.65)';
+      wCtx.lineWidth = 5.5;
+      wCtx.lineCap = 'round';
+      [
+        [330, 465, 290, 560, 395, 645],
+        [375, 515, 355, 610, 465, 675],
+        [435, 565, 475, 665, 575, 615],
+        [295, 345, 265, 435, 330, 495]
+      ].forEach(([x0, y0, cx1, cy1, x1, y1]) => {
+        wCtx.beginPath();
+        wCtx.moveTo(x0, y0);
+        wCtx.quadraticCurveTo(cx1, cy1, x1, y1);
+        wCtx.stroke();
+      });
+
+      // Lower-left glowing crimson/amber battle ember reflection under gauntlet fist (matches reference)
+      const emberGlow = wCtx.createRadialGradient(255, 765, 6, 255, 765, 88);
+      emberGlow.addColorStop(0, 'rgba(255, 195, 145, 0.72)');
+      emberGlow.addColorStop(0.35, 'rgba(175, 58, 36, 0.45)');
+      emberGlow.addColorStop(1, 'rgba(20, 14, 14, 0)');
+      wCtx.fillStyle = emberGlow;
+      wCtx.beginPath();
+      wCtx.arc(255, 765, 88, 0, Math.PI * 2);
+      wCtx.fill();
+      wCtx.restore();
+
+      // 5. Luminous Electric-Blue Oni Soul Eye / Orb embedded in the Gauntlet
+      wCtx.save();
+      // Raised metallic bezel ring holding the Oni orb
+      const socketGrad = wCtx.createRadialGradient(orbX, orbY, 130, orbX, orbY, 205);
+      socketGrad.addColorStop(0, '#091422');
+      socketGrad.addColorStop(0.62, '#5a646e');
+      socketGrad.addColorStop(0.82, '#c8b88a');
+      socketGrad.addColorStop(1, '#181b20');
+      wCtx.fillStyle = socketGrad;
+      wCtx.beginPath();
+      wCtx.arc(orbX, orbY, 198, 0, Math.PI * 2);
+      wCtx.fill();
+
+      // Outer sapphire aura
+      const auraGrad = wCtx.createRadialGradient(orbX, orbY, 32, orbX, orbY, 178);
+      auraGrad.addColorStop(0, '#071226');
+      auraGrad.addColorStop(0.26, '#0d3168');
+      auraGrad.addColorStop(0.55, '#2b88f2');
+      auraGrad.addColorStop(0.76, '#84e4ff');
+      auraGrad.addColorStop(0.92, '#1e58b8');
+      auraGrad.addColorStop(1, '#081528');
+      wCtx.fillStyle = auraGrad;
+      wCtx.beginPath();
+      wCtx.arc(orbX, orbY, 172, 0, Math.PI * 2);
+      wCtx.fill();
+
+      // Radial crystalline iris fibers inside Oni Soul Orb
+      for (let i = 0; i < 160; i++) {
+        const a = (i / 160) * Math.PI * 2 + (Math.sin(i * 7.3) * 0.04);
+        const rIn = 46 + (i % 5) * 6;
+        const rOut = 128 + (i % 7) * 6.5;
+        wCtx.strokeStyle = i % 3 === 0 ? 'rgba(218, 248, 255, 0.72)' : 'rgba(72, 185, 255, 0.45)';
+        wCtx.lineWidth = i % 4 === 0 ? 2.6 : 1.4;
+        wCtx.beginPath();
+        wCtx.moveTo(orbX + Math.cos(a) * rIn, orbY + Math.sin(a) * rIn);
+        wCtx.lineTo(orbX + Math.cos(a) * rOut, orbY + Math.sin(a) * rOut);
+        wCtx.stroke();
+      }
+
+      // Deep dark pupil core
+      const pupilGrad = wCtx.createRadialGradient(orbX - 8, orbY - 8, 6, orbX, orbY, 56);
+      pupilGrad.addColorStop(0, '#03060c');
+      pupilGrad.addColorStop(0.75, '#07142a');
+      pupilGrad.addColorStop(1, 'rgba(20, 88, 176, 0)');
+      wCtx.fillStyle = pupilGrad;
+      wCtx.beginPath();
+      wCtx.arc(orbX, orbY, 56, 0, Math.PI * 2);
+      wCtx.fill();
+
+      // Sharp optical catchlights & pale-blue floating soul wisps
+      wCtx.fillStyle = 'rgba(240, 252, 255, 0.78)';
+      wCtx.beginPath();
+      wCtx.ellipse(orbX - 58, orbY - 52, 28, 14, -0.7, 0, Math.PI * 2);
+      wCtx.fill();
+
+      for (let s = 0; s < 24; s++) {
+        const sa = s * 0.27;
+        const sr = 148 + (s % 4) * 16;
+        wCtx.fillStyle = 'rgba(175, 238, 255, 0.65)';
+        wCtx.beginPath();
+        wCtx.arc(orbX + Math.cos(sa) * sr, orbY + Math.sin(sa) * sr, 2.2 + (s % 3), 0, Math.PI * 2);
+        wCtx.fill();
+      }
+      wCtx.restore();
+
+      // Roughness map contrast: matte ink armor vs satin Oni orb & metallic trim
+      if (wRoughCtx) {
+        wRoughCtx.fillStyle = '#b8b8b8';
+        wRoughCtx.fillRect(0, 0, W, H);
+        wRoughCtx.fillStyle = '#323232';
+        wRoughCtx.beginPath();
+        wRoughCtx.arc(orbX, orbY, 175, 0, Math.PI * 2);
+        wRoughCtx.fill();
+        wRoughCtx.strokeStyle = '#525252';
+        wRoughCtx.lineWidth = 14;
+        wRoughCtx.stroke();
+      }
+    }
+
+    function createBackplateTextures() {
+      const W = 1280, H = 3000;
+      const bpW = HALF_W - 0.04; // 0.515
+      const xToC = (wx) => W * (bpW - wx) / (2 * bpW);
+      const yToC = (wy) => H * (1 - (wy - 0.04) / (GPU_H - 0.08));
+
+      const colCanvas = createAnodizedMetalBase(W, H, '#1a506c', '#216182', '#103549');
+      const ctx = colCanvas.getContext('2d');
+
+      const roughCanvas = document.createElement('canvas');
+      roughCanvas.width = W; roughCanvas.height = H;
+      const rCtx = roughCanvas.getContext('2d');
+      rCtx.fillStyle = '#c2c2c2';
+      rCtx.fillRect(0, 0, W, H);
+
+      // 1. Subtle Embossed Vertical Structural Groove near Tail End (wy = 3.165)
+      {
+        const gx = yToC(3.165);
+        const gx0 = xToC(0.41), gx1 = xToC(-0.41);
+        ctx.save();
+        ctx.fillStyle = 'rgba(10, 24, 34, 0.52)';
+        ctx.fillRect(gx0, gx - 6, gx1 - gx0, 12);
+        ctx.fillStyle = 'rgba(135, 192, 218, 0.24)';
+        ctx.fillRect(gx0, gx + 6, gx1 - gx0, 5);
+        ctx.restore();
+      }
+
+      // 2. Top-Left (I/O + PCIe corner) & Bottom-Right (Tail + Spine corner) Japanese Wave Filigree
+      ctx.save();
+      const ioWaves = [
+        [0.44, 0.11, 1.35, -0.65, '#eef6fa', 0.88],
+        [0.36, 0.22, 1.48, -0.35, '#d4e6ef', 0.78],
+        [0.45, 0.34, 1.18, -0.82, '#e6f1f6', 0.72],
+        [0.24, 0.14, 1.25, 0.22, '#1d394a', 0.55],
+        [0.40, 0.48, 1.15, -0.55, '#c8a65c', 0.76],
+        [0.34, 0.58, 0.96, -0.20, '#b5924a', 0.68],
+        [0.46, 0.64, 0.88, -0.75, '#e8eef2', 0.62]
+      ];
+      ioWaves.forEach(([wx, wy, sc, rot, col, alp]) => {
+        drawOniWaveScroll(ctx, xToC(wx), yToC(wy), sc, rot - Math.PI / 2, col, alp);
+      });
+
+      const tailWaves = [
+        [-0.44, 3.16, 1.35, 2.35, '#e6f2f7', 0.82],
+        [-0.35, 3.04, 1.45, 2.65, '#9ec2d4', 0.70],
+        [-0.46, 2.88, 1.18, 2.15, '#d8e8f0', 0.68],
+        [-0.22, 3.18, 1.12, 1.95, '#193242', 0.55],
+        [-0.45, 2.72, 1.05, 2.85, '#b8d3e0', 0.54]
+      ];
+      tailWaves.forEach(([wx, wy, sc, rot, col, alp]) => {
+        drawOniWaveScroll(ctx, xToC(wx), yToC(wy), sc, rot - Math.PI / 2, col, alp);
+      });
+      ctx.restore();
+
+      // 3. Sweeping Cream-Gold Sumi-e Brush Slash Behind X-Bracket (wy = 0.25..1.54)
+      ctx.save();
+      const slashGrad = ctx.createLinearGradient(xToC(0.45), yToC(0.45), xToC(-0.30), yToC(1.38));
+      slashGrad.addColorStop(0.0, '#f4e9ad');
+      slashGrad.addColorStop(0.45, '#e2ca80');
+      slashGrad.addColorStop(0.82, '#c8ad64');
+      slashGrad.addColorStop(1.0, '#aa9252');
+      ctx.fillStyle = slashGrad;
+
+      const slashPts = [
+        [0.42, 0.36], [0.515, 0.62], [0.515, 1.48], [0.34, 1.36],
+        [0.14, 1.44], [-0.14, 1.32], [-0.26, 1.08], [-0.29, 0.84],
+        [-0.22, 0.60], [-0.08, 0.42], [-0.18, 0.34], [0.02, 0.32],
+        [-0.12, 0.25], [0.10, 0.26], [-0.04, 0.19], [0.18, 0.22],
+        [0.08, 0.14], [0.28, 0.22], [0.22, 0.11], [0.38, 0.26]
+      ];
+      ctx.beginPath();
+      slashPts.forEach(([wx, wy], i) => {
+        const px = xToC(wx), py = yToC(wy);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fill();
+
+      // Smoky dry-brush bristle strokes inside the gold slash
+      for (let i = 0; i < 68; i++) {
+        const wy0 = 0.34 + (i % 17) * 0.056;
+        const wx0 = -0.18 + ((i * 7) % 13) * 0.048;
+        const len = 0.18 + (i % 5) * 0.08;
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(66, 58, 38, 0.24)' : 'rgba(255, 248, 205, 0.48)';
+        ctx.lineWidth = 2 + (i % 4) * 1.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(xToC(wx0), yToC(wy0));
+        ctx.lineTo(xToC(wx0 + 0.055), yToC(wy0 + len));
+        ctx.stroke();
+      }
+
+      // Highlight roughness contrast on painted brush slash
+      rCtx.fillStyle = '#9a9a9a';
+      rCtx.beginPath();
+      slashPts.forEach(([wx, wy], i) => {
+        const px = xToC(wx), py = yToC(wy);
+        if (i === 0) rCtx.moveTo(px, py);
+        else rCtx.lineTo(px, py);
+      });
+      rCtx.closePath();
+      rCtx.fill();
+      ctx.restore();
+
+      // 4. Central Onimusha Armored Warrior + Katana + Oni Gauntlet (wy = 1.16..2.26, wx = -0.48..+0.52)
+      {
+        const wCanvas = document.createElement('canvas');
+        wCanvas.width = 1100;
+        wCanvas.height = 1000;
+        const wCtx = wCanvas.getContext('2d');
+
+        const wRough = document.createElement('canvas');
+        wRough.width = 1100;
+        wRough.height = 1000;
+        const wRCtx = wRough.getContext('2d');
+
+        drawBackplateWarrior(wCtx, wRCtx);
+
+        const targetW = (1.10 / (GPU_H - 0.08)) * H;
+        const targetH = (1.00 / (2 * bpW)) * W;
+
+        ctx.save();
+        ctx.translate(xToC(0.52), yToC(1.16));
+        ctx.rotate(-Math.PI / 2);
+        ctx.drawImage(wCanvas, 0, 0, targetW, targetH);
+        ctx.restore();
+
+        rCtx.save();
+        rCtx.translate(xToC(0.52), yToC(1.16));
+        rCtx.rotate(-Math.PI / 2);
+        rCtx.drawImage(wRough, 0, 0, targetW, targetH);
+        rCtx.restore();
+      }
+
+      // 5. Crisp Typography: "ASUS | AMD | ©CAPCOM", "鬼武者 ONIMUSHA WAY OF THE SWORD", "P MODE / Q MODE"
+      ctx.save();
+      ctx.translate(xToC(0.436), yToC(2.68));
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#dbe4eb';
+      ctx.font = '700 30px "Outfit", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ASUS   |   AMD   |   ©CAPCOM', 0, 0);
+      ctx.restore();
+
+      drawOnimushaVerticalTitle(ctx, xToC(-0.275), yToC(1.055), 1.88, '#c8aa66', true);
+      drawOnimushaVerticalTitle(rCtx, xToC(-0.275), yToC(1.055), 1.88, '#888888', true);
+
+      // P MODE / Q MODE horizontally aligned directly above biosCut
+      ctx.save();
+      ctx.translate(xToC(-0.268), yToC(0.495));
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#eef4f8';
+      ctx.font = '700 16px "Outfit", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('P MODE ·', 0, -12);
+      ctx.fillText('Q MODE ·', 0, 12);
+      ctx.restore();
+
+      const map = new THREE.CanvasTexture(colCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = maxAnisotropy;
+
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      roughnessMap.anisotropy = maxAnisotropy;
+
+      return { map, roughnessMap };
+    }
+
+    function drawOniCloudEmblem(ctx, cx, cy, scale, flipX, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(flipX ? -scale : scale, scale);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.82;
+
+      // Upper trailing mist wisps extending outward (-x)
+      ctx.beginPath();
+      ctx.moveTo(-44, -8);
+      ctx.bezierCurveTo(-24, -18, 2, -20, 18, -11);
+      ctx.bezierCurveTo(28, -5, 28, 7, 17, 13);
+      ctx.bezierCurveTo(8, 17, -6, 15, -14, 11);
+      ctx.bezierCurveTo(-28, 5, -36, 9, -48, 6);
+      ctx.bezierCurveTo(-36, 2, -26, -3, -10, -2);
+      ctx.bezierCurveTo(-24, -5, -34, -4, -44, -8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Secondary lower trailing ribbon
+      ctx.beginPath();
+      ctx.moveTo(-36, 14);
+      ctx.bezierCurveTo(-20, 12, -4, 14, 10, 19);
+      ctx.bezierCurveTo(2, 22, -16, 20, -36, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Inner spiral curl cut (negative space ring) facing RADEON (+x)
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(10, 0, 9.5, -0.5, Math.PI * 1.45);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(10, 0, 4.2, 0.2, Math.PI * 1.5);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawRadeonGeometricText(ctx, centerX, centerY, widthUnits, heightUnits, color) {
+      // Draw in true 3D millimeter aspect ratio (Y_canvas -> 632.1 px/unit, X_canvas -> 930.9 px/unit)
+      const pxPerY = 2048 / 3.24;
+      const pxPerX = 512 / 0.55;
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(-Math.PI / 2);
+      ctx.scale(pxPerY, pxPerX);
+
+      const totalW = widthUnits;
+      const h = heightUnits;
+      const halfH = h / 2;
+      const t = h * 0.205; // clean medium-bold geometric stroke
+
+      // 6 letters: R A D E O N with AMD Radeon extended square-shouldered proportions
+      const widths = [0.118, 0.122, 0.120, 0.112, 0.128, 0.120];
+      const sumW = widths.reduce((a, b) => a + b, 0);
+      const gap = (totalW - sumW) / 5;
+
+      ctx.fillStyle = color;
+      let cursor = -totalW / 2;
+
+      const drawChamferRing = (x0, w, rOut, rIn) => {
+        ctx.beginPath();
+        ctx.moveTo(x0 + rOut, -halfH);
+        ctx.lineTo(x0 + w - rOut, -halfH);
+        ctx.lineTo(x0 + w, -halfH + rOut);
+        ctx.lineTo(x0 + w, halfH - rOut);
+        ctx.lineTo(x0 + w - rOut, halfH);
+        ctx.lineTo(x0 + rOut, halfH);
+        ctx.lineTo(x0, halfH - rOut);
+        ctx.lineTo(x0, -halfH + rOut);
+        ctx.closePath();
+
+        const ix0 = x0 + t, ix1 = x0 + w - t, iy0 = -halfH + t, iy1 = halfH - t;
+        ctx.moveTo(ix0 + rIn, iy0);
+        ctx.lineTo(ix0, iy0 + rIn);
+        ctx.lineTo(ix0, iy1 - rIn);
+        ctx.lineTo(ix0 + rIn, iy1);
+        ctx.lineTo(ix1 - rIn, iy1);
+        ctx.lineTo(ix1, iy1 - rIn);
+        ctx.lineTo(ix1, iy0 + rIn);
+        ctx.lineTo(ix1 - rIn, iy0);
+        ctx.closePath();
+        ctx.fill('evenodd');
+      };
+
+      // R
+      {
+        const x0 = cursor, w = widths[0], midY = 0.04 * h, r = 0.18 * h;
+        ctx.beginPath();
+        ctx.moveTo(x0, -halfH);
+        ctx.lineTo(x0 + w - r, -halfH);
+        ctx.lineTo(x0 + w, -halfH + r);
+        ctx.lineTo(x0 + w, midY + t * 0.4 - r * 0.7);
+        ctx.lineTo(x0 + w - r * 0.7, midY + t * 0.4);
+        ctx.lineTo(x0 + w * 0.68, midY + t * 0.4);
+        ctx.lineTo(x0 + w, halfH);
+        ctx.lineTo(x0 + w - t * 1.18, halfH);
+        ctx.lineTo(x0 + w * 0.45, midY + t * 0.4);
+        ctx.lineTo(x0 + t, midY + t * 0.4);
+        ctx.lineTo(x0 + t, halfH);
+        ctx.lineTo(x0, halfH);
+        ctx.closePath();
+        // Counter hole of R
+        const ix0 = x0 + t, ix1 = x0 + w - t, iy0 = -halfH + t, iy1 = midY - t * 0.45, ir = 0.06 * h;
+        ctx.moveTo(ix0, iy0);
+        ctx.lineTo(ix0, iy1);
+        ctx.lineTo(ix1 - ir, iy1);
+        ctx.lineTo(ix1, iy1 - ir);
+        ctx.lineTo(ix1, iy0 + ir);
+        ctx.lineTo(ix1 - ir, iy0);
+        ctx.closePath();
+        ctx.fill('evenodd');
+        cursor += w + gap;
+      }
+
+      // A (flat-topped wide geometric AMD A)
+      {
+        const x0 = cursor, w = widths[1];
+        const topHalf = w * 0.18;
+        const cx = x0 + w * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - topHalf, -halfH);
+        ctx.lineTo(cx + topHalf, -halfH);
+        ctx.lineTo(x0 + w, halfH);
+        ctx.lineTo(x0 + w - t * 1.15, halfH);
+        ctx.lineTo(x0 + w - t * 1.15 - 0.22 * (w * 0.5 - topHalf), halfH * 0.36);
+        ctx.lineTo(x0 + t * 1.15 + 0.22 * (w * 0.5 - topHalf), halfH * 0.36);
+        ctx.lineTo(x0 + t * 1.15, halfH);
+        ctx.lineTo(x0, halfH);
+        ctx.closePath();
+        // Inner triangle cut
+        const slope = (w * 0.5 - topHalf) / h;
+        const iy0 = -halfH + t;
+        const iy1 = halfH * 0.36 - t * 0.92;
+        const halfTopIn = Math.max(0.004, topHalf + slope * t - t * 0.85);
+        const halfBotIn = Math.max(0.006, topHalf + slope * (iy1 + halfH) - t * 0.92);
+        ctx.moveTo(cx - halfTopIn, iy0);
+        ctx.lineTo(cx - halfBotIn, iy1);
+        ctx.lineTo(cx + halfBotIn, iy1);
+        ctx.lineTo(cx + halfTopIn, iy0);
+        ctx.closePath();
+        ctx.fill('evenodd');
+        cursor += w + gap;
+      }
+
+      // D
+      {
+        const x0 = cursor, w = widths[2], rOut = 0.28 * h, rIn = 0.14 * h;
+        ctx.beginPath();
+        ctx.moveTo(x0, -halfH);
+        ctx.lineTo(x0 + w - rOut, -halfH);
+        ctx.lineTo(x0 + w, -halfH + rOut);
+        ctx.lineTo(x0 + w, halfH - rOut);
+        ctx.lineTo(x0 + w - rOut, halfH);
+        ctx.lineTo(x0, halfH);
+        ctx.closePath();
+        const ix0 = x0 + t, ix1 = x0 + w - t, iy0 = -halfH + t, iy1 = halfH - t;
+        ctx.moveTo(ix0, iy0);
+        ctx.lineTo(ix0, iy1);
+        ctx.lineTo(ix1 - rIn, iy1);
+        ctx.lineTo(ix1, iy1 - rIn);
+        ctx.lineTo(ix1, iy0 + rIn);
+        ctx.lineTo(ix1 - rIn, iy0);
+        ctx.closePath();
+        ctx.fill('evenodd');
+        cursor += w + gap;
+      }
+
+      // E
+      {
+        const x0 = cursor, w = widths[3], midH = t * 0.92;
+        ctx.fillRect(x0, -halfH, t, h);
+        ctx.fillRect(x0, -halfH, w, t);
+        ctx.fillRect(x0, -midH * 0.5, w * 0.86, midH);
+        ctx.fillRect(x0, halfH - t, w, t);
+        cursor += w + gap;
+      }
+
+      // O
+      {
+        const x0 = cursor, w = widths[4];
+        drawChamferRing(x0, w, 0.28 * h, 0.14 * h);
+        cursor += w + gap;
+      }
+
+      // N
+      {
+        const x0 = cursor, w = widths[5];
+        ctx.fillRect(x0, -halfH, t, h);
+        ctx.fillRect(x0 + w - t, -halfH, t, h);
+        ctx.beginPath();
+        ctx.moveTo(x0, -halfH);
+        ctx.lineTo(x0 + t * 1.15, -halfH);
+        ctx.lineTo(x0 + w, halfH);
+        ctx.lineTo(x0 + w - t * 1.15, halfH);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function createSpineTexture() {
+      const W = 512, H = 2048;
+      const c = createAnodizedMetalBase(W, H, '#1b516d', '#16455e', '#0f3042');
+      const ctx = c.getContext('2d');
+
+      const yToCanvas = (sy) => H * (1 - (sy - 0.03) / 3.24);
+      const textCenterX = 368; // sx = +0.115 vertically centered on the lower armor plate
+
+      // Left & Right muted Onimusha cloud scrolls flanking RADEON
+      drawOniCloudEmblem(ctx, textCenterX, yToCanvas(1.115), 1.35, false, '#589fb9');
+      drawOniCloudEmblem(ctx, textCenterX, yToCanvas(2.200), 1.35, true, '#589fb9');
+
+      // Wide geometric gold RADEON centered cleanly at y = 1.656 (between y = 1.24..2.07)
+      drawRadeonGeometricText(ctx, textCenterX, yToCanvas(1.656), 0.836, 0.104, '#c5a45f');
+
+      // Left I/O end lower panel: ASUS x 鬼武者 ONIMUSHA WAY OF THE SWORD
+      ctx.save();
+      ctx.translate(textCenterX, yToCanvas(0.325));
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#c5a45f';
+      ctx.font = 'italic 800 30px "Chakra Petch", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ASUS', 0, 0);
+      ctx.font = '600 22px "Chakra Petch", Arial, sans-serif';
+      ctx.fillText('×', 66, 0);
+      ctx.restore();
+      drawOnimushaVerticalTitle(ctx, textCenterX, yToCanvas(0.625), 0.66, '#c5a45f', true);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+      return tex;
+    }
+
+    function createPcieSideTexture() {
+      const W = 512, H = 2048;
+      const c = createAnodizedMetalBase(W, H, '#1b516d', '#16455e', '#0f3042');
+      const ctx = c.getContext('2d');
+
+      drawOniFlameIcon(ctx, 395, 395, 1.40, '#55c9ec');
+      drawOniFlameIcon(ctx, 444, 1835, 1.28, '#55c9ec');
+      drawOniWaveScroll(ctx, 256, 85, 0.95, 0.4, '#55c9ec', 0.75);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+      return tex;
+    }
+
+    function createPcbTexture() {
+      const W = 2048, H = 2800;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+
+      const rC = document.createElement('canvas');
+      rC.width = W; rC.height = H;
+      const rCtx = rC.getContext('2d');
+
+      const minX = -HALF_W, maxX = HALF_W + 0.175;
+      const minY = 0.06, maxY = 2.20;
+      const xToP = (wx) => W * (wx - minX) / (maxX - minX);
+      const yToP = (wy) => H * (1 - (wy - minY) / (maxY - minY));
+
+      // Matte-black solder mask base + subtle woven FR4 fiberglass micro-grid
+      ctx.fillStyle = '#0a0c0f';
+      ctx.fillRect(0, 0, W, H);
+      rCtx.fillStyle = '#929292';
+      rCtx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.016)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 18) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+      }
+      for (let gy = 0; gy < H; gy += 18) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+
+      // Copper power plane zones under left/right VRM banks (slightly glossier solder mask)
+      const planes = [
+        [-0.47, 0.44, 0.23, 1.46],
+        [0.24, 0.44, 0.24, 1.40],
+        [-0.46, 1.56, 0.24, 0.56]
+      ];
+      planes.forEach(([px, py, pw, ph]) => {
+        const cx = xToP(px), cy = yToP(py + ph);
+        const cw = xToP(px + pw) - cx, ch = yToP(py) - cy;
+        ctx.fillStyle = '#12181c';
+        ctx.fillRect(cx, cy, cw, ch);
+        ctx.strokeStyle = 'rgba(72, 92, 98, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx, cy, cw, ch);
+        rCtx.fillStyle = '#565656';
+        rCtx.fillRect(cx, cy, cw, ch);
+      });
+
+      // Mitered 45-degree PCIe Gen5 differential trace pairs from GPU die to edge fingers
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let i = 0; i < 42; i++) {
+        const wyEnd = 0.51 + (i / 41) * 0.96;
+        const wyStart = 0.88 + (i / 41) * 0.36;
+        const wxTurn1 = 0.22 + (i % 5) * 0.022;
+        const wxTurn2 = 0.40 + (i % 4) * 0.018;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(54, 72, 68, 0.72)' : 'rgba(38, 52, 54, 0.65)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(xToP(0.18), yToP(wyStart));
+        ctx.lineTo(xToP(wxTurn1), yToP(wyStart));
+        ctx.lineTo(xToP(wxTurn2), yToP(wyEnd));
+        ctx.lineTo(xToP(HALF_W + 0.07), yToP(wyEnd));
+        ctx.stroke();
+
+        rCtx.strokeStyle = '#484848';
+        rCtx.lineWidth = 3.0;
+        rCtx.beginPath();
+        rCtx.moveTo(xToP(0.18), yToP(wyStart));
+        rCtx.lineTo(xToP(wxTurn1), yToP(wyStart));
+        rCtx.lineTo(xToP(wxTurn2), yToP(wyEnd));
+        rCtx.lineTo(xToP(HALF_W + 0.07), yToP(wyEnd));
+        rCtx.stroke();
+      }
+
+      // Serpentine GDDR6 memory bus traces radiating around GPU die
+      const vramTargets = [
+        [-0.22, 1.22], [-0.22, 1.06], [-0.22, 0.90],
+        [-0.04, 1.32], [0.10, 1.32],
+        [0.28, 1.20], [0.28, 1.02], [0.02, 0.80]
+      ];
+      vramTargets.forEach(([vx, vy]) => {
+        for (let t = -3; t <= 3; t++) {
+          const sx = 0.02 + Math.sign(vx - 0.02) * 0.14 + t * 0.008;
+          const sy = 1.06 + Math.sign(vy - 1.06) * 0.14 + t * 0.008;
+          ctx.strokeStyle = 'rgba(58, 78, 72, 0.70)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(xToP(sx), yToP(sy));
+          ctx.lineTo(xToP((sx + vx) * 0.5), yToP(sy + (t % 2) * 0.015));
+          ctx.lineTo(xToP(vx + t * 0.008), yToP(vy));
+          ctx.stroke();
+        }
+      });
+
+      // ENIG Gold-plated mounting hole pads with radial copper keepout & ground vias
+      const mountHoles = [
+        [-0.205, 1.235], [0.215, 1.235], [-0.205, 0.885], [0.215, 0.885],
+        [-0.45, 0.14], [0.45, 0.14], [-0.45, 2.10], [0.45, 2.10],
+        [-0.02, 0.22], [-0.02, 2.08]
+      ];
+      mountHoles.forEach(([hx, hy]) => {
+        const px = xToP(hx), py = yToP(hy);
+        ctx.fillStyle = '#d4a644';
+        ctx.beginPath(); ctx.arc(px, py, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#080a0c';
+        ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2;
+          ctx.fillStyle = '#cfa244';
+          ctx.beginPath();
+          ctx.arc(px + Math.cos(a) * 20, py + Math.sin(a) * 20, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        rCtx.fillStyle = '#222222';
+        rCtx.beginPath(); rCtx.arc(px, py, 26, 0, Math.PI * 2); rCtx.fill();
+      });
+
+      // Micro gold vias scattered across bus lanes
+      ctx.fillStyle = 'rgba(205, 168, 84, 0.65)';
+      for (let v = 0; v < 220; v++) {
+        const vx = -0.44 + ((v * 37) % 89) * 0.01;
+        const vy = 0.22 + ((v * 53) % 185) * 0.01;
+        if (Math.abs(vx - 0.02) < 0.16 && Math.abs(vy - 1.06) < 0.16) continue;
+        ctx.beginPath();
+        ctx.arc(xToP(vx), yToP(vy), 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // White Silkscreen Outlines & Engineering Markings
+      ctx.strokeStyle = 'rgba(220, 228, 236, 0.45)';
+      ctx.lineWidth = 2.5;
+      const gX0 = xToP(-0.19), gX1 = xToP(0.23), gY0 = yToP(1.27), gY1 = yToP(0.85);
+      ctx.strokeRect(gX0, gY0, gX1 - gX0, gY1 - gY0);
+
+      ctx.fillStyle = 'rgba(225, 232, 238, 0.68)';
+      ctx.font = '700 22px "Chakra Petch", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('U1', gX0 + 8, gY0 - 12);
+      ctx.fillText('ASUS TUF-RX-ONIMUSHA REV 1.01', xToP(-0.44), yToP(0.18));
+      ctx.fillText('SW1 BIOS', xToP(-0.44), yToP(0.41));
+
+      for (let i = 0; i < 8; i++) {
+        const ry = 0.56 + i * 0.135;
+        ctx.font = '600 16px monospace';
+        ctx.fillText('PL' + (i + 1), xToP(-0.44), yToP(ry));
+        ctx.fillText('PL' + (i + 9), xToP(0.45), yToP(ry));
+      }
+
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = maxAnisotropy;
+
+      const roughnessMap = new THREE.CanvasTexture(rC);
+      roughnessMap.anisotropy = maxAnisotropy;
+      return { map, roughnessMap };
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. PBR Materials
+    // -------------------------------------------------------------------------
+    const shroudTextures = createShroudTextures();
+    const anodizedDetail = createAnodizedDetailTextures();
+    const backplateTextures = createBackplateTextures();
+    const spineTex = createSpineTexture();
+    const pcieSideTex = createPcieSideTexture();
+    const pcbTextures = createPcbTexture();
+
+    const matTealFront = new THREE.MeshPhysicalMaterial({
+      map: shroudTextures.map,
+      roughnessMap: shroudTextures.roughnessMap,
+      bumpMap: anodizedDetail.bumpMap,
+      bumpScale: 0.0028,
+      metalness: 0.56,
+      roughness: 0.68,
+      clearcoat: 0,
+      envMapIntensity: 0.72
+    });
+
+    const matTealTrim = new THREE.MeshStandardMaterial({
+      color: 0x184b66,
+      bumpMap: anodizedDetail.bumpMap,
+      bumpScale: 0.0026,
+      roughnessMap: anodizedDetail.roughnessMap,
+      metalness: 0.56,
+      roughness: 0.70,
+      envMapIntensity: 0.72
+    });
+
+    const matTealDark = new THREE.MeshStandardMaterial({
+      color: 0x0e2d3e,
+      bumpMap: anodizedDetail.bumpMap,
+      bumpScale: 0.0024,
+      roughnessMap: anodizedDetail.roughnessMap,
+      metalness: 0.50,
+      roughness: 0.76,
+      envMapIntensity: 0.68
+    });
+
+    const matGoldBrushed = new THREE.MeshPhysicalMaterial({
+      color: 0xc89028,
+      bumpMap: anodizedDetail.bumpMap,
+      bumpScale: 0.0018,
+      roughnessMap: anodizedDetail.roughnessMap,
+      metalness: 0.82,
+      roughness: 0.58,
+      anisotropy: 0.55,
+      anisotropyRotation: Math.PI / 2,
+      clearcoat: 0,
+      envMapIntensity: 0.72
+    });
+
+    const matFanBlade = new THREE.MeshPhysicalMaterial({
+      color: 0x16181d,
+      metalness: 0.18,
+      roughness: 0.36,
+      clearcoat: 0.10,
+      clearcoatRoughness: 0.42
+    });
+
+    const matCopperCoil = new THREE.MeshStandardMaterial({
+      color: 0xb8622a,
+      metalness: 0.90,
+      roughness: 0.26
+    });
+
+    const matHeatsinkFin = new THREE.MeshStandardMaterial({
+      color: 0x20252c,
+      metalness: 0.84,
+      roughness: 0.32
+    });
+
+    const matHeatpipe = new THREE.MeshStandardMaterial({
+      color: 0x5d646d,
+      metalness: 0.94,
+      roughness: 0.18
+    });
+
+    const matBackplate = new THREE.MeshPhysicalMaterial({
+      map: backplateTextures.map,
+      roughnessMap: backplateTextures.roughnessMap,
+      bumpMap: anodizedDetail.bumpMap,
+      bumpScale: 0.0026,
+      metalness: 0.54,
+      roughness: 0.70,
+      clearcoat: 0,
+      envMapIntensity: 0.72
+    });
+
+    const matStainless = new THREE.MeshStandardMaterial({
+      color: 0xc8d0d8,
+      metalness: 0.94,
+      roughness: 0.20
+    });
+
+    const matPcb = new THREE.MeshStandardMaterial({
+      map: pcbTextures.map,
+      roughnessMap: pcbTextures.roughnessMap,
+      color: 0xffffff,
+      metalness: 0.22,
+      roughness: 0.56
+    });
+
+    const matGoldContact = new THREE.MeshStandardMaterial({
+      color: 0xe5ab32,
+      metalness: 0.95,
+      roughness: 0.16
+    });
+
+    const matBlackPolymer = new THREE.MeshStandardMaterial({
+      color: 0x111317,
+      metalness: 0.08,
+      roughness: 0.54
+    });
+
+    const matTufEmissive = new THREE.MeshStandardMaterial({
+      color: 0x3ce2ff,
+      emissive: 0x22c8ff,
+      emissiveIntensity: 2.3,
+      metalness: 0.15,
+      roughness: 0.22
+    });
+
+    // -------------------------------------------------------------------------
+    // 7. Build Composite High-Detail 3D Graphics Card Assembly
+    // -------------------------------------------------------------------------
+    const cardRoot = new THREE.Group();
+    scene.add(cardRoot);
+
+    const shroudLayer = new THREE.Group();
+    const fansLayer = new THREE.Group();
+    const heatsinkLayer = new THREE.Group();
+    const pcbLayer = new THREE.Group();
+    const backplateLayer = new THREE.Group();
+    const ioBracketLayer = new THREE.Group();
+    cardRoot.add(shroudLayer, fansLayer, heatsinkLayer, pcbLayer, backplateLayer, ioBracketLayer);
+
+    // -------------------------------------------------------------------------
+    // 7A. Three-Tier Stepped Front Shroud:
+    //     1) Deep Canal Deck Floor (Z_CANAL = 0.256) with 3 circular fan bores
+    //     2) Mid-Raised Central Plateau (Z_CENTER_MID = 0.284): top/bottom center
+    //        bridges, inter-fan center bridges, and sculpted circular fan bezels
+    //     3) Outer Raised Side Armor Rails (Z_OUTER_HIGH = 0.312) flanking the
+    //        deep canal grooves + 4 wraparound gold corner armor plates & bolts
+    // -------------------------------------------------------------------------
+    (function buildFrontShroudAndRails() {
+      // 1. Deep Canal Base Deck (Z_CANAL = 0.252) with Beveled Corners
+      const ch = 0.064;
+      const deckShape = createBeveledShape([
+        [-HALF_W + ch, 0.020],
+        [HALF_W - ch, 0.020],
+        [HALF_W - 0.005, 0.020 + ch],
+        [HALF_W - 0.005, GPU_H - 0.020 - ch],
+        [HALF_W - ch, GPU_H - 0.020],
+        [-HALF_W + ch, GPU_H - 0.020],
+        [-HALF_W + 0.005, GPU_H - 0.020 - ch],
+        [-HALF_W + 0.005, 0.020 + ch]
+      ], 0.016);
+
+      for (const fy of FAN_YS) {
+        const hole = new THREE.Path();
+        hole.absarc(FAN_X, fy, FAN_BORE_R, 0, Math.PI * 2, true);
+        deckShape.holes.push(hole);
+      }
+
+      const deckGeo = new THREE.ExtrudeGeometry(deckShape, {
+        depth: 0.060,
+        bevelEnabled: true,
+        bevelThickness: 0.008,
+        bevelSize: 0.008,
+        bevelSegments: 1,
+        curveSegments: 56
+      });
+      normalizePlanarUVs(deckGeo, -HALF_W, HALF_W, 0, GPU_H, false);
+
+      const deckMesh = new THREE.Mesh(deckGeo, matTealFront);
+      deckMesh.position.z = Z_CANAL - 0.068;
+      deckMesh.castShadow = true;
+      deckMesh.receiveShadow = true;
+      shroudLayer.add(deckMesh);
+
+      const R_MID = 0.530;       // tucks cleanly underneath the [0.506..0.546] raised circular frame after 0.024 bevel
+      const R_RAIL_CUT = 0.550;  // tucks cleanly underneath the [0.506..0.546] raised circular frame after 0.024 bevel
+      const R_GOLD = 0.590;      // hugs the outer rim of the raised fan bezel after 0.052 bevel
+      const arcPt = (fy, rad, ang) => [FAN_X + rad * Math.cos(ang), fy + rad * Math.sin(ang)];
+      const ax = (x, upper = true, rad = R_MID) => {
+        const a = Math.acos((x - FAN_X) / rad);
+        return upper ? a : -a;
+      };
+
+      function extrudeFrontLayer(shape, zBase, depth, bevelSize = 0.012, bevelSegments = 1, mat = matTealFront) {
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth,
+          bevelEnabled: true,
+          bevelThickness: bevelSize,
+          bevelSize,
+          bevelSegments,
+          curveSegments: 56
+        });
+        normalizePlanarUVs(geo, -HALF_W, HALF_W, 0, GPU_H, false);
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.z = zBase;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        shroudLayer.add(mesh);
+      }
+
+      // 2. Wide Mid-Raised Central Plateau Bar (x in [-0.218, +0.214], wide 0.024 flat top/bottom chamfer)
+      const xCL = -0.218, xCR = 0.214;
+      const aCL_u = ax(xCL, true, R_MID), aCR_u = ax(xCR, true, R_MID);
+      const aCL_d = -aCL_u, aCR_d = -aCR_u;
+
+      const topCenterBridge = new THREE.Shape();
+      topCenterBridge.moveTo(xCL, FAN_YS[0] + R_MID * Math.sin(aCL_u));
+      topCenterBridge.absarc(FAN_X, FAN_YS[0], R_MID, aCL_u, aCR_u, true);
+      topCenterBridge.lineTo(xCR, 3.244);
+      topCenterBridge.lineTo(xCR - 0.018, 3.262);
+      topCenterBridge.lineTo(xCL + 0.018, 3.262);
+      topCenterBridge.lineTo(xCL, 3.244);
+      topCenterBridge.closePath();
+      extrudeFrontLayer(topCenterBridge, Z_CANAL, Z_CENTER_MID - Z_CANAL - 0.018, 0.024, 1);
+
+      const botCenterBridge = new THREE.Shape();
+      botCenterBridge.moveTo(xCL, 0.056);
+      botCenterBridge.lineTo(xCL + 0.018, 0.038);
+      botCenterBridge.lineTo(xCR - 0.018, 0.038);
+      botCenterBridge.lineTo(xCR, 0.056);
+      botCenterBridge.lineTo(xCR, FAN_YS[2] + R_MID * Math.sin(aCR_d));
+      botCenterBridge.absarc(FAN_X, FAN_YS[2], R_MID, aCR_d, aCL_d, true);
+      botCenterBridge.closePath();
+      extrudeFrontLayer(botCenterBridge, Z_CANAL, Z_CENTER_MID - Z_CANAL - 0.018, 0.024, 1);
+
+      [[FAN_YS[0], FAN_YS[1]], [FAN_YS[1], FAN_YS[2]]].forEach(([fyTop, fyBot]) => {
+        const midBridge = new THREE.Shape();
+        midBridge.moveTo(...arcPt(fyBot, R_MID, aCL_u));
+        midBridge.absarc(FAN_X, fyBot, R_MID, aCL_u, aCR_u, true);
+        midBridge.lineTo(...arcPt(fyTop, R_MID, aCR_d));
+        midBridge.absarc(FAN_X, fyTop, R_MID, aCR_d, aCL_d, true);
+        midBridge.closePath();
+        extrudeFrontLayer(midBridge, Z_CANAL, Z_CENTER_MID - Z_CANAL - 0.018, 0.024, 1);
+      });
+
+      // 3. Wide Flat 45° Side-Edge Chamfer Bars + Non-Intersecting Spandrel Plateaus
+      //    Left & Right vertical edges shaved deeply from x = ±0.510 (z = 0.311) to x = ±0.564 (z = 0.256)
+      function addSideChamferBar(ptsXZ, yMin, yMax, mat = matTealFront) {
+        const barShape = new THREE.Shape();
+        barShape.moveTo(ptsXZ[0][0], ptsXZ[0][1]);
+        for (let i = 1; i < ptsXZ.length; i++) barShape.lineTo(ptsXZ[i][0], ptsXZ[i][1]);
+        barShape.closePath();
+        const barGeo = new THREE.ExtrudeGeometry(barShape, {
+          depth: yMax - yMin,
+          bevelEnabled: false
+        });
+        barGeo.rotateX(Math.PI / 2);
+        const pos = barGeo.attributes.position;
+        const uv = barGeo.attributes.uv;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i) + yMax;
+          uv.setXY(i, (x + HALF_W) / (2 * HALF_W), y / GPU_H);
+        }
+        uv.needsUpdate = true;
+        barGeo.computeVertexNormals();
+        const barMesh = new THREE.Mesh(barGeo, mat);
+        barMesh.position.y = yMax;
+        barMesh.castShadow = true;
+        barMesh.receiveShadow = true;
+        shroudLayer.add(barMesh);
+      }
+
+      // Middle teal sections of Left (-X) and Right (+X) 45° chamfer edges
+      addSideChamferBar([
+        [-0.564, 0.256],
+        [-0.510, Z_OUTER_HIGH],
+        [-0.502, Z_OUTER_HIGH],
+        [-0.502, 0.256]
+      ], 0.505, 2.795, matTealFront);
+
+      addSideChamferBar([
+        [0.502, 0.256],
+        [0.502, Z_OUTER_HIGH],
+        [0.510, Z_OUTER_HIGH],
+        [0.564, 0.256]
+      ], 0.432, 2.795, matTealFront);
+
+      // Continuous flush bent gold corner wraps (front face -> 45° chamfer -> side wall)
+      const leftGoldBentPts = [
+        [-0.556, 0.168],
+        [-0.5646, 0.168],
+        [-0.5646, 0.256],
+        [-0.510, Z_OUTER_HIGH + 0.0004],
+        [-0.502, Z_OUTER_HIGH + 0.0004],
+        [-0.502, 0.256],
+        [-0.556, 0.250]
+      ];
+      addSideChamferBar(leftGoldBentPts, 2.795, 3.220, matGoldBrushed);
+      addSideChamferBar(leftGoldBentPts, 0.084, 0.505, matGoldBrushed);
+
+      const rightGoldBentPts = [
+        [0.556, 0.168],
+        [0.556, 0.250],
+        [0.510, 0.256],
+        [0.510, Z_OUTER_HIGH + 0.0004],
+        [0.5646, 0.256],
+        [0.5646, 0.168]
+      ];
+      addSideChamferBar(rightGoldBentPts, 2.795, 3.220, matGoldBrushed);
+      addSideChamferBar(rightGoldBentPts, 0.084, 0.432, matGoldBrushed);
+
+      // Non-intersecting Left & Right Spandrel Islands (4 corner spandrels are flush anodized gold)
+      const xLR = -0.302, xRR = 0.298;
+      const xLOut = -0.509, xROut = 0.509;
+      const aLR_u = ax(xLR, true, R_RAIL_CUT), aLR_d = -aLR_u;
+      const aRR_u = ax(xRR, true, R_RAIL_CUT), aRR_d = -aRR_u;
+      const aLO_u = ax(xLOut, true, R_RAIL_CUT), aLO_d = -aLO_u;
+      const aRO_u = ax(xROut, true, R_RAIL_CUT), aRO_d = -aRO_u;
+      const yCapBot = 0.108, yCapTop = GPU_H - 0.104;
+
+      // Left Bottom & Top gold corner spandrels + 2 teal inter-fan spandrels
+      const lBotSp = new THREE.Shape();
+      lBotSp.moveTo(xLOut, yCapBot + 0.030);
+      lBotSp.lineTo(xLOut + 0.030, yCapBot);
+      lBotSp.lineTo(xLR - 0.012, yCapBot);
+      lBotSp.lineTo(xLR, yCapBot + 0.012);
+      lBotSp.lineTo(...arcPt(FAN_YS[2], R_RAIL_CUT, aLR_d));
+      lBotSp.absarc(FAN_X, FAN_YS[2], R_RAIL_CUT, aLR_d, aLO_d - Math.PI * 2, true);
+      lBotSp.closePath();
+      extrudeFrontLayer(lBotSp, Z_CANAL + 0.0004, Z_OUTER_HIGH - Z_CANAL - 0.024, 0.024, 1, matGoldBrushed);
+
+      const lTopSp = new THREE.Shape();
+      lTopSp.moveTo(...arcPt(FAN_YS[0], R_RAIL_CUT, aLO_u));
+      lTopSp.absarc(FAN_X, FAN_YS[0], R_RAIL_CUT, aLO_u, aLR_u, true);
+      lTopSp.lineTo(xLR, yCapTop - 0.012);
+      lTopSp.lineTo(xLR - 0.012, yCapTop);
+      lTopSp.lineTo(xLOut + 0.030, yCapTop);
+      lTopSp.lineTo(xLOut, yCapTop - 0.030);
+      lTopSp.closePath();
+      extrudeFrontLayer(lTopSp, Z_CANAL + 0.0004, Z_OUTER_HIGH - Z_CANAL - 0.024, 0.024, 1, matGoldBrushed);
+
+      [[FAN_YS[0], FAN_YS[1]], [FAN_YS[1], FAN_YS[2]]].forEach(([fyTop, fyBot]) => {
+        const lMidSp = new THREE.Shape();
+        lMidSp.moveTo(...arcPt(fyBot, R_RAIL_CUT, aLO_u));
+        lMidSp.absarc(FAN_X, fyBot, R_RAIL_CUT, aLO_u, aLR_u, true);
+        lMidSp.lineTo(...arcPt(fyTop, R_RAIL_CUT, aLR_d));
+        lMidSp.absarc(FAN_X, fyTop, R_RAIL_CUT, aLR_d, aLO_d - Math.PI * 2, true);
+        lMidSp.closePath();
+        extrudeFrontLayer(lMidSp, Z_CANAL, Z_OUTER_HIGH - Z_CANAL - 0.024, 0.024, 1, matTealFront);
+      });
+
+      // Right Bottom & Top gold corner spandrels + Upper inter-fan spandrel + Recessed PCIe inter-fan spandrel
+      const rBotSp = new THREE.Shape();
+      rBotSp.moveTo(xRR, yCapBot + 0.012);
+      rBotSp.lineTo(xRR + 0.012, yCapBot);
+      rBotSp.lineTo(xROut - 0.030, yCapBot);
+      rBotSp.lineTo(xROut, yCapBot + 0.030);
+      rBotSp.lineTo(...arcPt(FAN_YS[2], R_RAIL_CUT, aRO_d));
+      rBotSp.absarc(FAN_X, FAN_YS[2], R_RAIL_CUT, aRO_d, aRR_d, true);
+      rBotSp.closePath();
+      extrudeFrontLayer(rBotSp, Z_CANAL + 0.0004, Z_OUTER_HIGH - Z_CANAL - 0.024, 0.024, 1, matGoldBrushed);
+
+      const rTopSp = new THREE.Shape();
+      rTopSp.moveTo(...arcPt(FAN_YS[0], R_RAIL_CUT, aRR_u));
+      rTopSp.absarc(FAN_X, FAN_YS[0], R_RAIL_CUT, aRR_u, aRO_u, true);
+      rTopSp.lineTo(xROut, yCapTop - 0.030);
+      rTopSp.lineTo(xROut - 0.030, yCapTop);
+      rTopSp.lineTo(xRR + 0.012, yCapTop);
+      rTopSp.lineTo(xRR, yCapTop - 0.012);
+      rTopSp.closePath();
+      extrudeFrontLayer(rTopSp, Z_CANAL + 0.0004, Z_OUTER_HIGH - Z_CANAL - 0.024, 0.024, 1, matGoldBrushed);
+
+      const rMidTopSp = new THREE.Shape();
+      rMidTopSp.moveTo(...arcPt(FAN_YS[1], R_RAIL_CUT, aRR_u));
+      rMidTopSp.absarc(FAN_X, FAN_YS[1], R_RAIL_CUT, aRR_u, aRO_u, true);
+      rMidTopSp.lineTo(...arcPt(FAN_YS[0], R_RAIL_CUT, aRO_d));
+      rMidTopSp.absarc(FAN_X, FAN_YS[0], R_RAIL_CUT, aRO_d, aRR_d, true);
+      rMidTopSp.closePath();
+      extrudeFrontLayer(rMidTopSp, Z_CANAL, Z_OUTER_HIGH - Z_CANAL - 0.024, 0.024, 1, matTealFront);
+
+      const rMidPcieSp = new THREE.Shape();
+      rMidPcieSp.moveTo(...arcPt(FAN_YS[2], R_RAIL_CUT, aRR_u));
+      rMidPcieSp.absarc(FAN_X, FAN_YS[2], R_RAIL_CUT, aRR_u, aRO_u, true);
+      rMidPcieSp.lineTo(...arcPt(FAN_YS[1], R_RAIL_CUT, aRO_d));
+      rMidPcieSp.absarc(FAN_X, FAN_YS[1], R_RAIL_CUT, aRO_d, aRR_d, true);
+      rMidPcieSp.closePath();
+      extrudeFrontLayer(rMidPcieSp, Z_CANAL, Z_OUTER_HIGH - Z_CANAL - 0.024, 0.024, 1, matTealFront);
+
+      // 4. Sculpted Raised Circular Fan Frames (uninterrupted 360° rings touching each other and ALL 4 card edges)
+      const labelAngles = [-Math.PI * 0.5, Math.PI, Math.PI * 0.5];
+      FAN_YS.forEach((fy, idx) => {
+        const ringShape = new THREE.Shape();
+        ringShape.absarc(0, 0, FAN_BEZEL_R - 0.005, 0, Math.PI * 2, false);
+        const ringHole = new THREE.Path();
+        ringHole.absarc(0, 0, FAN_BORE_R + 0.005, 0, Math.PI * 2, true);
+        ringShape.holes.push(ringHole);
+
+        const ringGeo = new THREE.ExtrudeGeometry(ringShape, {
+          depth: Z_OUTER_HIGH - Z_CANAL + 0.004,
+          bevelEnabled: true,
+          bevelThickness: 0.006,
+          bevelSize: 0.006,
+          bevelSegments: 1,
+          curveSegments: 72
+        });
+        normalizePlanarUVs(ringGeo, -FAN_BEZEL_R, FAN_BEZEL_R, -FAN_BEZEL_R, FAN_BEZEL_R, false);
+
+        const ringMat = new THREE.MeshPhysicalMaterial({
+          map: createFanBezelTexture(labelAngles[idx]),
+          bumpMap: anodizedDetail.bumpMap,
+          bumpScale: 0.0024,
+          roughnessMap: anodizedDetail.roughnessMap,
+          metalness: 0.56,
+          roughness: 0.68,
+          clearcoat: 0,
+          envMapIntensity: 0.72,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1
+        });
+
+        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.position.set(FAN_X, fy, Z_CANAL);
+        ringMesh.castShadow = true;
+        ringMesh.receiveShadow = true;
+        shroudLayer.add(ringMesh);
+
+        const boreLiner = new THREE.Mesh(
+          new THREE.CylinderGeometry(FAN_BORE_R, FAN_BORE_R, 0.19, 48, 1, true),
+          new THREE.MeshStandardMaterial({ color: 0x0e151c, metalness: 0.3, roughness: 0.62, side: THREE.BackSide })
+        );
+        boreLiner.rotation.x = Math.PI / 2;
+        boreLiner.position.set(FAN_X, fy, Z_CANAL - 0.085);
+        shroudLayer.add(boreLiner);
+      });
+
+      // 5. 5 Glowing Cyan LED Pips along the 45° beveled gold edge of the Top-Left Corner
+      for (let i = 0; i < 5; i++) {
+        const pipY = 2.94 + i * 0.038;
+        const pipBevel = new THREE.Mesh(
+          new THREE.BoxGeometry(0.014, 0.022, 0.010),
+          matTufEmissive
+        );
+        pipBevel.rotation.y = Math.PI / 4;
+        pipBevel.position.set(-0.537, pipY, 0.285);
+        shroudLayer.add(pipBevel);
+      }
+
+      // -----------------------------------------------------------------------
+      // Spine Wall (-X Edge) — Matching Official Spine Silhouette & Cutouts
+      // -----------------------------------------------------------------------
+      const spineGroup = new THREE.Group();
+      shroudLayer.add(spineGroup);
+
+      const spineMat = new THREE.MeshPhysicalMaterial({
+        map: spineTex,
+        bumpMap: anodizedDetail.bumpMap,
+        bumpScale: 0.0026,
+        roughnessMap: anodizedDetail.roughnessMap,
+        metalness: 0.56,
+        roughness: 0.68,
+        clearcoat: 0,
+        envMapIntensity: 0.72
+      });
+
+      const spineShape = createBeveledShape([
+        [-0.268, 0.042, 0.018],
+        [ 0.236, 0.042, 0.018],
+        [ 0.244, 0.068, 0.016],
+        [ 0.244, GPU_H - 0.068, 0.016],
+        [ 0.236, GPU_H - 0.042, 0.018],
+        [-0.268, GPU_H - 0.042, 0.018],
+        [-0.268, 2.680, 0.014],
+        [-0.025, 2.472, 0.014],
+        [ 0.088, 2.462, 0.010],
+        [ 0.088, 2.404, 0.010],
+        [-0.025, 2.332, 0.014],
+        [-0.025, 1.480, 0.012],
+        [-0.268, 1.480, 0.010],
+        [-0.268, 1.380, 0.010],
+        [-0.025, 1.380, 0.012],
+        [-0.025, 0.962, 0.014],
+        [ 0.088, 0.956, 0.010],
+        [ 0.088, 0.888, 0.010],
+        [-0.025, 0.798, 0.014],
+        [-0.268, 0.650, 0.014]
+      ], 0.014);
+
+      const spIoWin = createBeveledPath([
+        [-0.200, 0.165],
+        [-0.200, 0.548],
+        [-0.032, 0.695],
+        [-0.032, 0.165]
+      ], 0.012);
+      spineShape.holes.push(spIoWin);
+
+      const spTailWin = createBeveledPath([
+        [-0.200, 2.755],
+        [-0.200, 3.145],
+        [-0.032, 3.145],
+        [-0.032, 2.575]
+      ], 0.012);
+      spineShape.holes.push(spTailWin);
+
+      const spineGeo = new THREE.ExtrudeGeometry(spineShape, {
+        depth: 0.056,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.013,
+        bevelSegments: 1
+      });
+      normalizePlanarUVs(spineGeo, -0.28, 0.27, 0.03, GPU_H - 0.03, false);
+      spineGeo.rotateY(-Math.PI / 2);
+
+      const spineMesh = new THREE.Mesh(spineGeo, spineMat);
+      spineMesh.position.set(-HALF_W + 0.062, 0, 0);
+      spineMesh.castShadow = true;
+      spineGroup.add(spineMesh);
+
+      // Chamfered Raised RADEON Armor Plate (lower +Z band, y = 0.95..2.41)
+      const radShape = createBeveledShape([
+        [-0.017, 0.960],
+        [-0.017, 2.334],
+        [ 0.092, 2.404],
+        [ 0.232, 2.404],
+        [ 0.232, 0.960]
+      ], 0.010);
+
+      const radGeo = new THREE.ExtrudeGeometry(radShape, {
+        depth: 0.012,
+        bevelEnabled: true,
+        bevelThickness: 0.009,
+        bevelSize: 0.008,
+        bevelSegments: 1
+      });
+      normalizePlanarUVs(radGeo, -0.28, 0.27, 0.03, GPU_H - 0.03, false);
+      radGeo.rotateY(-Math.PI / 2);
+
+      const radeonBar = new THREE.Mesh(radGeo, spineMat);
+      radeonBar.position.set(-HALF_W - 0.004, 0, 0);
+      radeonBar.castShadow = true;
+      spineGroup.add(radeonBar);
+
+      // Upper-Tail Open V-Truss Frame (y = 2.25..2.68, z = -0.275..-0.195)
+      const trussBarShape = createBeveledShape([
+        [-0.012, -0.048],
+        [ 0.012, -0.048],
+        [ 0.012,  0.048],
+        [-0.012,  0.048]
+      ], 0.004);
+      const trussBarGeo = new THREE.ExtrudeGeometry(trussBarShape, {
+        depth: 0.056,
+        bevelEnabled: true,
+        bevelThickness: 0.008,
+        bevelSize: 0.004,
+        bevelSegments: 1
+      });
+      trussBarGeo.rotateY(-Math.PI / 2);
+
+      const trussA = new THREE.Mesh(trussBarGeo, matTealTrim);
+      trussA.position.set(-HALF_W + 0.055, 2.435, -0.230);
+      trussA.rotation.x = 0.68;
+      spineGroup.add(trussA);
+
+      const trussB = new THREE.Mesh(trussBarGeo, matTealTrim);
+      trussB.position.set(-HALF_W + 0.055, 2.575, -0.230);
+      trussB.rotation.x = -0.68;
+      spineGroup.add(trussB);
+
+      const trussRailShape = createBeveledShape([
+        [-0.013, -0.220],
+        [ 0.013, -0.220],
+        [ 0.013,  0.220],
+        [-0.013,  0.220]
+      ], 0.004);
+      const trussRailGeo = new THREE.ExtrudeGeometry(trussRailShape, {
+        depth: 0.056,
+        bevelEnabled: true,
+        bevelThickness: 0.008,
+        bevelSize: 0.004,
+        bevelSegments: 1
+      });
+      trussRailGeo.rotateY(-Math.PI / 2);
+
+      const trussTopRail = new THREE.Mesh(trussRailGeo, matTealTrim);
+      trussTopRail.position.set(-HALF_W + 0.055, 2.47, -0.266);
+      spineGroup.add(trussTopRail);
+
+      const trussBotRail = new THREE.Mesh(trussRailGeo, matTealTrim);
+      trussBotRail.position.set(-HALF_W + 0.055, 2.46, -0.194);
+      spineGroup.add(trussBotRail);
+
+      // Glowing Cyan TUF Emblem + 4 Corner Dashes on Lower (+Z) Tail Panel
+      const tufBadgeGroup = new THREE.Group();
+      tufBadgeGroup.position.set(-HALF_W - 0.005, 2.83, 0.115);
+      tufBadgeGroup.rotation.y = -Math.PI / 2;
+
+      const tufBackingGeo = new THREE.ExtrudeGeometry(
+        createBeveledShape([[-0.115, -0.105], [0.115, -0.105], [0.115, 0.105], [-0.115, 0.105]], 0.018),
+        { depth: 0.010, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1 }
+      );
+      const tufBacking = new THREE.Mesh(tufBackingGeo, matTealDark);
+      tufBacking.position.z = -0.005;
+      tufBadgeGroup.add(tufBacking);
+
+      const wingLShape = createBeveledShape([
+        [-0.080, 0.048], [-0.018, 0.048], [-0.018, -0.042], [-0.038, -0.056],
+        [-0.048, -0.020], [-0.048, 0.022], [-0.072, 0.022]
+      ], 0.003);
+
+      const wingMShape = createBeveledShape([
+        [-0.009, 0.048], [0.014, 0.048], [0.014, -0.044], [0.002, -0.058], [-0.009, -0.044]
+      ], 0.003);
+
+      const wingRShape = createBeveledShape([
+        [0.023, 0.048], [0.082, 0.048], [0.072, 0.022], [0.046, 0.022], [0.046, 0.008],
+        [0.070, 0.008], [0.062, -0.016], [0.046, -0.016], [0.046, -0.038], [0.023, -0.054]
+      ], 0.003);
+
+      [wingLShape, wingMShape, wingRShape].forEach((ws) => {
+        const wg = new THREE.ExtrudeGeometry(ws, { depth: 0.010, bevelEnabled: true, bevelThickness: 0.0025, bevelSize: 0.0025, bevelSegments: 1 });
+        const wm = new THREE.Mesh(wg, matTufEmissive);
+        wm.position.z = 0.005;
+        tufBadgeGroup.add(wm);
+      });
+
+      const dashGeo = new THREE.ExtrudeGeometry(
+        createBeveledShape([[-0.014, -0.005], [0.014, -0.005], [0.014, 0.005], [-0.014, 0.005]], 0.003),
+        { depth: 0.010, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 1 }
+      );
+      [[-0.085, 0.092], [0.085, 0.092], [-0.085, -0.092], [0.085, -0.092]].forEach(([dx, dy]) => {
+        const dash = new THREE.Mesh(dashGeo, matTufEmissive);
+        dash.position.set(dx, dy, 0.003);
+        dash.rotation.z = dx * dy > 0 ? -0.58 : 0.58;
+        tufBadgeGroup.add(dash);
+      });
+
+      const tufPointLight = new THREE.PointLight(0x36d8ff, 0.45, 0.85);
+      tufPointLight.position.set(0, 0, 0.08);
+      tufBadgeGroup.add(tufPointLight);
+      spineGroup.add(tufBadgeGroup);
+
+      // -----------------------------------------------------------------------
+      // PCIe-Side Shroud Wall (+X Edge) with Linear Body Rail Hiding VRM Strip
+      // -----------------------------------------------------------------------
+      const pcieSideMat = new THREE.MeshPhysicalMaterial({
+        map: pcieSideTex,
+        bumpMap: anodizedDetail.bumpMap,
+        bumpScale: 0.0026,
+        roughnessMap: anodizedDetail.roughnessMap,
+        metalness: 0.56,
+        roughness: 0.68,
+        clearcoat: 0,
+        envMapIntensity: 0.72
+      });
+
+      const pcieWallShape = createBeveledShape([
+        [-0.26, 0.04, 0.022],
+        [ 0.244, 0.04, 0.020],
+        [ 0.244, GPU_H - 0.04, 0.020],
+        [-0.26, GPU_H - 0.04, 0.022],
+        [-0.26, 2.12, 0.016],
+        [-0.163, 2.05, 0.014],
+        [-0.163, 0.35, 0.014],
+        [-0.26, 0.28, 0.016]
+      ], 0.016);
+
+      // Vacant Vent Openings (+Z side of linear body rail, showing heatsink fins; -Z side left vacant for PCIe)
+      const pVentLower = createBeveledPath([
+        [-0.045, 0.44],
+        [ 0.175, 0.44],
+        [ 0.175, 1.57],
+        [-0.045, 1.57]
+      ], 0.014);
+      pcieWallShape.holes.push(pVentLower);
+
+      const pVentUpper = createBeveledPath([
+        [-0.045, 1.69],
+        [ 0.020, 1.69],
+        [ 0.020, 2.04],
+        [-0.045, 2.04]
+      ], 0.012);
+      pcieWallShape.holes.push(pVentUpper);
+
+      const pVent1 = createBeveledPath([
+        [-0.17, 2.66],
+        [-0.01, 2.66],
+        [0.03, 2.72],
+        [0.03, 3.10],
+        [-0.01, 3.16],
+        [-0.17, 3.16],
+        [-0.21, 3.10],
+        [-0.21, 2.72]
+      ], 0.012);
+      pcieWallShape.holes.push(pVent1);
+
+      const pVentTriA = createBeveledPath([
+        [-0.20, 2.20],
+        [-0.20, 2.57],
+        [0.03, 2.57]
+      ], 0.014);
+      pcieWallShape.holes.push(pVentTriA);
+
+      const pVentTriB = createBeveledPath([
+        [-0.14, 2.16],
+        [0.06, 2.16],
+        [0.06, 2.52]
+      ], 0.014);
+      pcieWallShape.holes.push(pVentTriB);
+
+      const pcieWallGeo = new THREE.ExtrudeGeometry(pcieWallShape, {
+        depth: 0.054,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.013,
+        bevelSegments: 1
+      });
+      normalizePlanarUVs(pcieWallGeo, -0.26, 0.28, 0.04, GPU_H - 0.04, false);
+      pcieWallGeo.rotateY(-Math.PI / 2);
+
+      const pcieWall = new THREE.Mesh(pcieWallGeo, pcieSideMat);
+      pcieWall.position.set(HALF_W - 0.006, 0, 0);
+      pcieWall.castShadow = true;
+      pcieWall.receiveShadow = true;
+      shroudLayer.add(pcieWall);
+
+      // Recessed inner skirt behind the linear body rail to block diagonal sightlines to VRM components
+      const linearInnerSkirt = new THREE.Mesh(
+        new THREE.BoxGeometry(0.030, 1.74, 0.116),
+        matTealDark
+      );
+      linearInnerSkirt.position.set(HALF_W - 0.076, 1.21, -0.117);
+      shroudLayer.add(linearInnerSkirt);
+
+      const bridgeShape = createBeveledShape([
+        [-0.10, -0.045],
+        [0.10, -0.045],
+        [0.10, 0.045],
+        [-0.10, 0.045]
+      ], 0.014);
+      const bridgeGeo = new THREE.ExtrudeGeometry(bridgeShape, {
+        depth: 0.075,
+        bevelEnabled: true,
+        bevelThickness: 0.009,
+        bevelSize: 0.009,
+        bevelSegments: 1
+      });
+      bridgeGeo.rotateY(Math.PI / 2);
+      const bridgeArm = new THREE.Mesh(bridgeGeo, matTealTrim);
+      bridgeArm.position.set(HALF_W - 0.108, 1.63, -0.05);
+      shroudLayer.add(bridgeArm);
+
+      // Top End Assembly (Debossed TUF GAMING Plate, 7 Diagonal Louver Vents, Stepped Rear Frame & 3 Screws)
+      (function buildTopEndCap() {
+        const tufC = document.createElement('canvas');
+        tufC.width = 512;
+        tufC.height = 128;
+        const tCtx = tufC.getContext('2d');
+        tCtx.fillStyle = '#184b66';
+        tCtx.fillRect(0, 0, 512, 128);
+        for (let i = 0; i < 1600; i++) {
+          const sx = Math.random() * 512;
+          const sy = Math.random() * 128;
+          tCtx.strokeStyle = Math.random() > 0.5 ? 'rgba(180,232,255,0.045)' : 'rgba(6,16,24,0.065)';
+          tCtx.lineWidth = 1;
+          tCtx.beginPath();
+          tCtx.moveTo(sx, sy);
+          tCtx.lineTo(sx + 20 + Math.random() * 60, sy);
+          tCtx.stroke();
+        }
+        tCtx.font = '800 38px "Outfit", Arial, sans-serif';
+        tCtx.textAlign = 'center';
+        tCtx.textBaseline = 'middle';
+        tCtx.fillStyle = 'rgba(130, 195, 225, 0.34)';
+        tCtx.fillText('T U F   G A M I N G', 257, 65);
+        tCtx.fillStyle = 'rgba(8, 18, 26, 0.78)';
+        tCtx.fillText('T U F   G A M I N G', 255, 63);
+        tCtx.fillStyle = '#103244';
+        tCtx.fillText('T U F   G A M I N G', 256, 64);
+
+        const topTufTex = new THREE.CanvasTexture(tufC);
+        topTufTex.colorSpace = THREE.SRGBColorSpace;
+        topTufTex.anisotropy = maxAnisotropy;
+
+        // Center debossed "TUF GAMING" faceplate (wide flat 45° front-top bevel)
+        const tufBlockShape = createBeveledShape([
+          [-0.200, 0.168],
+          [0.196, 0.168],
+          [0.196, 0.256],
+          [-0.200, 0.256]
+        ], 0.018);
+
+        const tufBlockGeo = new THREE.ExtrudeGeometry(tufBlockShape, {
+          depth: 0.022,
+          bevelEnabled: true,
+          bevelThickness: 0.026,
+          bevelSize: 0.024,
+          bevelSegments: 1
+        });
+        tufBlockGeo.rotateX(Math.PI / 2);
+
+        const tPos = tufBlockGeo.attributes.position;
+        const tUv = tufBlockGeo.attributes.uv;
+        for (let i = 0; i < tPos.count; i++) {
+          tUv.setXY(i, (tPos.getX(i) + 0.222) / 0.440, 1.0 - (tPos.getZ(i) - 0.148) / 0.130);
+        }
+        tUv.needsUpdate = true;
+
+        const tufPlateMat = new THREE.MeshPhysicalMaterial({
+          map: topTufTex,
+          bumpMap: anodizedDetail.bumpMap,
+          bumpScale: 0.0024,
+          roughnessMap: anodizedDetail.roughnessMap,
+          metalness: 0.56,
+          roughness: 0.68,
+          clearcoat: 0,
+          envMapIntensity: 0.72
+        });
+        const topTufMesh = new THREE.Mesh(tufBlockGeo, tufPlateMat);
+        topTufMesh.position.y = 3.272;
+        topTufMesh.castShadow = true;
+        topTufMesh.receiveShadow = true;
+        shroudLayer.add(topTufMesh);
+
+        // Recessed Dark Cavity + 7 Angled Diagonal Louver Vents (x in [-0.22, +0.22], z in [-0.02, +0.15])
+        const topLouverCavity = new THREE.Mesh(
+          new THREE.BoxGeometry(0.455, 0.042, 0.185),
+          matBlackPolymer
+        );
+        topLouverCavity.position.set(-0.002, 3.224, 0.062);
+        shroudLayer.add(topLouverCavity);
+
+        const topSlatShape = createBeveledShape([
+          [-0.005, -0.068],
+          [0.005, -0.068],
+          [0.005, 0.068],
+          [-0.005, 0.068]
+        ], 0.003);
+        const topSlatGeo = new THREE.ExtrudeGeometry(topSlatShape, {
+          depth: 0.026,
+          bevelEnabled: true,
+          bevelThickness: 0.003,
+          bevelSize: 0.003,
+          bevelSegments: 1
+        });
+        topSlatGeo.rotateX(Math.PI / 2);
+
+        for (let i = 0; i < 7; i++) {
+          const sx = -0.168 + i * 0.056;
+          const slat = new THREE.Mesh(topSlatGeo, matTealTrim);
+          slat.position.set(sx, 3.274, 0.068);
+          slat.rotation.y = 0.62;
+          slat.castShadow = true;
+          shroudLayer.add(slat);
+        }
+
+        // Left & Right Beveled Teal Corner Bumpers (wide flat 45° front-top & side-front chamfer)
+        function addTopCornerBumper(xMin, xMax, isRightSide) {
+          const chC = 0.062;
+          const pts = !isRightSide
+            ? [[xMin, 0.045, 0.018], [xMax, 0.045, 0.016], [xMax, 0.268, 0.016], [xMin + chC, 0.268, 0.018], [xMin, 0.268 - chC, 0.018]]
+            : [[xMin, -0.010, 0.016], [xMax, -0.010, 0.018], [xMax, 0.268 - chC, 0.018], [xMax - chC, 0.268, 0.018], [xMin, 0.268, 0.016]];
+          const cs = createBeveledShape(pts, 0.018);
+          const cg = new THREE.ExtrudeGeometry(cs, {
+            depth: 0.024,
+            bevelEnabled: true,
+            bevelThickness: 0.028,
+            bevelSize: 0.028,
+            bevelSegments: 1
+          });
+          cg.rotateX(Math.PI / 2);
+          const cm = new THREE.Mesh(cg, matTealFront);
+          cm.position.y = 3.272;
+          cm.castShadow = true;
+          cm.receiveShadow = true;
+          shroudLayer.add(cm);
+        }
+        addTopCornerBumper(-0.526, -0.304, false);
+        addTopCornerBumper(0.300, 0.526, true);
+
+        // Stepped Rear Top Bracket Plate with Diagonal Center Ramp & 3 Countersunk Black Screws
+        const topRearShape = createBeveledShape([
+          [-0.532, -0.268, 0.024],
+          [0.532, -0.268, 0.024],
+          [0.532, -0.145, 0.018],
+          [0.478, -0.095, 0.018],
+          [0.478, -0.015, 0.016],
+          [0.232, -0.015, 0.016],
+          [0.205, -0.032, 0.016],
+          [-0.070, -0.032, 0.018],
+          [-0.235, 0.042, 0.018],
+          [-0.532, 0.042, 0.022]
+        ], 0.018);
+
+        const topRearGeo = new THREE.ExtrudeGeometry(topRearShape, {
+          depth: 0.042,
+          bevelEnabled: true,
+          bevelThickness: 0.015,
+          bevelSize: 0.014,
+          bevelSegments: 1
+        });
+        topRearGeo.rotateX(Math.PI / 2);
+        const topRearMesh = new THREE.Mesh(topRearGeo, matTealTrim);
+        topRearMesh.position.y = 3.283;
+        topRearMesh.castShadow = true;
+        topRearMesh.receiveShadow = true;
+        shroudLayer.add(topRearMesh);
+
+        const topLipShape = createBeveledShape([
+          [-0.515, -0.278],
+          [0.515, -0.278],
+          [0.515, -0.205],
+          [-0.515, -0.205]
+        ], 0.018);
+        const topLipGeo = new THREE.ExtrudeGeometry(topLipShape, {
+          depth: 0.036,
+          bevelEnabled: true,
+          bevelThickness: 0.011,
+          bevelSize: 0.010,
+          bevelSegments: 1
+        });
+        topLipGeo.rotateX(Math.PI / 2);
+        const topRearLip = new THREE.Mesh(topLipGeo, matTealDark);
+        topRearLip.position.y = 3.279;
+        shroudLayer.add(topRearLip);
+
+        const matScrewDark = new THREE.MeshStandardMaterial({ color: 0x16191d, metalness: 0.80, roughness: 0.32 });
+        [0.36, 0.15, -0.06].forEach((sx) => {
+          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.010, 18), matTealDark);
+          collar.position.set(sx, 3.293, -0.188);
+          shroudLayer.add(collar);
+          const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 16), matScrewDark);
+          screw.position.set(sx, 3.294, -0.188);
+          shroudLayer.add(screw);
+          const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.013, 6), matBlackPolymer);
+          socket.position.set(sx, 3.295, -0.188);
+          shroudLayer.add(socket);
+        });
+      })();
+
+      // Bottom I/O End Cap (L-shaped teal shroud armor + wide flat 45° front-bottom chamfer)
+      const botCapShape = createBeveledShape([
+        [-HALF_W + 0.026, -0.256, 0.024],
+        [-0.40, -0.256, 0.018],
+        [-0.34, -0.208, 0.018],
+        [-0.27, -0.208, 0.018],
+        [-0.27, 0.035, 0.018],
+        [0.41, 0.035, 0.018],
+        [0.47, 0.085, 0.016],
+        [0.520, 0.085, 0.016],
+        [HALF_W - 0.026, 0.118, 0.020],
+        [HALF_W - 0.026, 0.214, 0.022],
+        [HALF_W - 0.074, 0.262, 0.022],
+        [-HALF_W + 0.074, 0.262, 0.022],
+        [-HALF_W + 0.026, 0.214, 0.022]
+      ], 0.018);
+
+      const botVentHole = createBeveledPath([
+        [-0.21, 0.098],
+        [0.36, 0.098],
+        [0.36, 0.194],
+        [-0.21, 0.194]
+      ], 0.012);
+      botCapShape.holes.push(botVentHole);
+
+      const botCapGeo = new THREE.ExtrudeGeometry(botCapShape, {
+        depth: 0.016,
+        bevelEnabled: true,
+        bevelThickness: 0.028,
+        bevelSize: 0.026,
+        bevelSegments: 1
+      });
+      botCapGeo.rotateX(Math.PI / 2);
+
+      const botCapMesh = new THREE.Mesh(botCapGeo, matTealTrim);
+      botCapMesh.position.y = 0.042;
+      botCapMesh.castShadow = true;
+      botCapMesh.receiveShadow = true;
+      shroudLayer.add(botCapMesh);
+
+      const botSlatShape = createBeveledShape([
+        [-0.005, -0.064],
+        [0.005, -0.064],
+        [0.005, 0.064],
+        [-0.005, 0.064]
+      ], 0.003);
+      const botSlatGeo = new THREE.ExtrudeGeometry(botSlatShape, {
+        depth: 0.028,
+        bevelEnabled: true,
+        bevelThickness: 0.003,
+        bevelSize: 0.003,
+        bevelSegments: 1
+      });
+      botSlatGeo.rotateX(Math.PI / 2);
+
+      for (let i = 0; i < 9; i++) {
+        const sx = -0.155 + i * 0.057;
+        const slat = new THREE.Mesh(botSlatGeo, matTealTrim);
+        slat.position.set(sx, 0.050, 0.140);
+        slat.rotation.y = 0.68;
+        shroudLayer.add(slat);
+      }
+
+      const backStandoff = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.018, 0.018, 0.056, 16),
+        new THREE.MeshStandardMaterial({ color: 0x2a3038, metalness: 0.85, roughness: 0.30 })
+      );
+      backStandoff.rotation.x = Math.PI / 2;
+      backStandoff.position.set(-0.49, 0.045, -0.286);
+      shroudLayer.add(backStandoff);
+    })();
+
+    // -------------------------------------------------------------------------
+    // 7B. Three Axial-Tech Cooling Fans (Airfoil Blades + Stepped Hubs + Stationary Stators)
+    // -------------------------------------------------------------------------
+    const fanGroups = [];
+
+    function createSolidAirfoilBladeGeometry(reverseSpin) {
+      const radialSteps = 20;
+      const chordSteps = 16;
+      const rMin = FAN_HUB_R - 0.016;
+      const rMax = FAN_BLADE_R - 0.008;
+      const dir = reverseSpin ? -1 : 1;
+
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      for (let i = 0; i <= radialSteps; i++) {
+        const t = i / radialSteps;
+        const r = rMin + (rMax - rMin) * t;
+        const sweepAngle = dir * (0.18 + 0.66 * Math.pow(t, 1.30));
+        const rootFlare = 1.0 + 0.34 * Math.exp(-t * 7.0);
+        const tipBlend = 1.0 + 0.16 * Math.pow(t, 4.0);
+        const halfChord = (0.052 + 0.044 * Math.sin(t * Math.PI * 0.86)) * rootFlare * tipBlend;
+        const pitch = 0.60 - 0.20 * t;
+        const maxThick = (0.0092 * (1 - 0.32 * t)) * (1.0 + 0.45 * Math.exp(-t * 6.5));
+
+        for (let j = 0; j <= chordSteps; j++) {
+          const u = j / chordSteps;
+          const theta = u * Math.PI * 2;
+          const s = Math.cos(theta);
+          const leadingTeardrop = 0.62 + 0.38 * (1 - s * s) + 0.14 * Math.max(0, s);
+          const thicknessOffset = Math.sin(theta) * maxThick * leadingTeardrop;
+          const chordPos = s * halfChord;
+          const camber = 0.0145 * (1 - s * s);
+          const localAngle = sweepAngle + (chordPos * Math.cos(pitch)) / r;
+
+          const x = r * Math.cos(localAngle);
+          const y = r * Math.sin(localAngle);
+          const z = dir * chordPos * Math.sin(pitch) + camber + thicknessOffset;
+          positions.push(x, y, z);
+          uvs.push(u, t);
+        }
+      }
+
+      const stride = chordSteps + 1;
+      for (let i = 0; i < radialSteps; i++) {
+        for (let j = 0; j < chordSteps; j++) {
+          const a = i * stride + j;
+          const b = a + 1;
+          const c = (i + 1) * stride + j;
+          const d = c + 1;
+          indices.push(a, b, c);
+          indices.push(b, d, c);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const bladeGeoForward = createSolidAirfoilBladeGeometry(false);
+    const bladeGeoReverse = createSolidAirfoilBladeGeometry(true);
+    const hubModes = ['tuf', 'orb', 'asus'];
+
+    // Shared Axial-Tech Stepped Barrier Ring & Rotor Hub Lathe Geometries
+    const barrierLatheGeo = (() => {
+      const rIn = FAN_BLADE_R - 0.021;
+      const rOut = FAN_BLADE_R;
+      const pts = [
+        new THREE.Vector2(rIn, -0.022),
+        new THREE.Vector2(rOut - 0.004, -0.022),
+        new THREE.Vector2(rOut, -0.017),
+        new THREE.Vector2(rOut, 0.018),
+        new THREE.Vector2(rOut - 0.005, 0.024),
+        new THREE.Vector2(rIn + 0.005, 0.024),
+        new THREE.Vector2(rIn, 0.018),
+        new THREE.Vector2(rIn, -0.022)
+      ];
+      const g = new THREE.LatheGeometry(pts, 64);
+      g.rotateX(Math.PI / 2);
+      return g;
+    })();
+
+    const hubBellLatheGeo = (() => {
+      const pts = [
+        new THREE.Vector2(FAN_HUB_R - 0.014, -0.026),
+        new THREE.Vector2(FAN_HUB_R + 0.009, -0.026),
+        new THREE.Vector2(FAN_HUB_R + 0.009, -0.008),
+        new THREE.Vector2(FAN_HUB_R + 0.002, 0.018),
+        new THREE.Vector2(FAN_HUB_R - 0.003, 0.025),
+        new THREE.Vector2(FAN_HUB_R - 0.010, 0.025),
+        new THREE.Vector2(FAN_HUB_R - 0.014, 0.020),
+        new THREE.Vector2(0.020, 0.020),
+        new THREE.Vector2(0.020, -0.020),
+        new THREE.Vector2(FAN_HUB_R - 0.018, -0.020),
+        new THREE.Vector2(FAN_HUB_R - 0.014, -0.026)
+      ];
+      const g = new THREE.LatheGeometry(pts, 48);
+      g.rotateX(Math.PI / 2);
+      return g;
+    })();
+
+    // Shared Stationary Rear Stator Strut Geometry
+    const statorArmGeo = (() => {
+      const s = new THREE.Shape();
+      s.moveTo(FAN_HUB_R - 0.025, -0.015);
+      s.quadraticCurveTo(0.30, -0.026, FAN_BORE_R + 0.006, -0.012);
+      s.lineTo(FAN_BORE_R + 0.006, 0.012);
+      s.quadraticCurveTo(0.30, -0.004, FAN_HUB_R - 0.025, 0.015);
+      s.closePath();
+      return new THREE.ExtrudeGeometry(s, {
+        depth: 0.012,
+        bevelEnabled: true,
+        bevelThickness: 0.0025,
+        bevelSize: 0.002,
+        bevelSegments: 1
+      });
+    })();
+
+    const matStatorMetal = new THREE.MeshStandardMaterial({ color: 0x20242a, metalness: 0.72, roughness: 0.34 });
+    const matStatorPcb = new THREE.MeshStandardMaterial({ color: 0x10281d, metalness: 0.25, roughness: 0.50 });
+    const statorCoilGeo = new THREE.BoxGeometry(0.024, 0.016, 0.018);
+
+    FAN_YS.forEach((fy, idx) => {
+      const zFan = Z_CANAL - 0.016; // 0.236 (gives clearance behind blades for stationary stator!)
+      const fanGroup = new THREE.Group();
+      fanGroup.position.set(FAN_X, fy, zFan);
+
+      const isMiddle = idx === 1;
+      const bladeGeo = isMiddle ? bladeGeoReverse : bladeGeoForward;
+      const bladeCount = 11;
+
+      for (let b = 0; b < bladeCount; b++) {
+        const blade = new THREE.Mesh(bladeGeo, matFanBlade);
+        blade.rotation.z = (b / bladeCount) * Math.PI * 2;
+        blade.castShadow = true;
+        blade.receiveShadow = true;
+        fanGroup.add(blade);
+      }
+
+      const barrierMesh = new THREE.Mesh(barrierLatheGeo, matFanBlade);
+      barrierMesh.castShadow = true;
+      barrierMesh.receiveShadow = true;
+      fanGroup.add(barrierMesh);
+
+      const hubBody = new THREE.Mesh(hubBellLatheGeo, matFanBlade);
+      hubBody.castShadow = true;
+      fanGroup.add(hubBody);
+
+      // Machined dark gunmetal inner chamfer ring framing the hub medallion
+      const hubTrimRing = new THREE.Mesh(
+        new THREE.RingGeometry(FAN_HUB_R - 0.010, FAN_HUB_R - 0.002, 48),
+        matStatorMetal
+      );
+      hubTrimRing.position.z = 0.0255;
+      fanGroup.add(hubTrimRing);
+
+      const hubTex = createFanHubTexture(hubModes[idx]);
+      if (hubModes[idx] === 'orb') {
+        const orbDisc = new THREE.Mesh(
+          new THREE.CircleGeometry(FAN_HUB_R - 0.004, 48),
+          new THREE.MeshStandardMaterial({
+            map: hubTex,
+            emissive: 0x166da8,
+            emissiveMap: hubTex,
+            emissiveIntensity: 0.85,
+            roughness: 0.22,
+            metalness: 0.35
+          })
+        );
+        orbDisc.position.z = 0.026;
+        fanGroup.add(orbDisc);
+
+        const domeGeo = new THREE.SphereGeometry(FAN_HUB_R - 0.014, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.38);
+        domeGeo.rotateX(Math.PI / 2);
+        domeGeo.scale(1, 1, 0.34);
+        const domeMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe6f8ff,
+          metalness: 0.0,
+          roughness: 0.03,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.02,
+          transparent: true,
+          opacity: isSoftwareGl ? 0.32 : 0.42,
+          depthWrite: false
+        });
+        const dome = new THREE.Mesh(domeGeo, domeMat);
+        dome.position.z = 0.006;
+        dome.renderOrder = 4;
+        fanGroup.add(dome);
+
+        const goldRim = new THREE.Mesh(
+          new THREE.TorusGeometry(FAN_HUB_R - 0.006, 0.008, 12, 48),
+          matGoldBrushed
+        );
+        goldRim.position.z = 0.027;
+        fanGroup.add(goldRim);
+      } else {
+        const badgeDisc = new THREE.Mesh(
+          new THREE.CircleGeometry(FAN_HUB_R - 0.004, 48),
+          new THREE.MeshPhysicalMaterial({
+            map: hubTex,
+            metalness: 0.80,
+            roughness: 0.26,
+            clearcoat: 0.22
+          })
+        );
+        badgeDisc.position.z = 0.026;
+        fanGroup.add(badgeDisc);
+      }
+
+      fanGroup.userData.spinDir = isMiddle ? -1 : 1;
+      fanGroups.push(fanGroup);
+      fansLayer.add(fanGroup);
+
+      // Stationary Motor Stator + Copper Windings + 4 Swept Support Struts (does NOT rotate)
+      const statorGroup = new THREE.Group();
+      statorGroup.position.set(FAN_X, fy, zFan - 0.036);
+
+      const statorBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(FAN_HUB_R - 0.012, FAN_HUB_R - 0.004, 0.014, 36),
+        matStatorMetal
+      );
+      statorBase.rotation.x = Math.PI / 2;
+      statorGroup.add(statorBase);
+
+      const statorPcbRing = new THREE.Mesh(
+        new THREE.CylinderGeometry(FAN_HUB_R - 0.020, FAN_HUB_R - 0.020, 0.006, 32),
+        matStatorPcb
+      );
+      statorPcbRing.rotation.x = Math.PI / 2;
+      statorPcbRing.position.z = 0.008;
+      statorGroup.add(statorPcbRing);
+
+      const statorShaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.022, 0.022, 0.024, 18),
+        matStainless
+      );
+      statorShaft.rotation.x = Math.PI / 2;
+      statorShaft.position.z = 0.008;
+      statorGroup.add(statorShaft);
+
+      // 12 Copper Motor Stator Pole Windings visible behind hub skirt
+      for (let c = 0; c < 12; c++) {
+        const ang = (c / 12) * Math.PI * 2;
+        const coil = new THREE.Mesh(statorCoilGeo, matCopperCoil);
+        coil.position.set(Math.cos(ang) * (FAN_HUB_R - 0.036), Math.sin(ang) * (FAN_HUB_R - 0.036), 0.013);
+        coil.rotation.z = ang;
+        statorGroup.add(coil);
+      }
+
+      // 4 Swept Stationary Stator Struts + PWM Wire Conduit
+      for (let s = 0; s < 4; s++) {
+        const ang = s * (Math.PI / 2) + (isMiddle ? 0.35 : -0.35);
+        const strut = new THREE.Mesh(statorArmGeo, matBlackPolymer);
+        strut.rotation.z = ang;
+        strut.position.z = -0.008;
+        statorGroup.add(strut);
+
+        if (s === 2) {
+          const conduit = new THREE.Mesh(
+            new THREE.BoxGeometry(FAN_BORE_R - FAN_HUB_R + 0.02, 0.014, 0.008),
+            matFanBlade
+          );
+          conduit.position.set(
+            Math.cos(ang) * ((FAN_HUB_R + FAN_BORE_R) * 0.5),
+            Math.sin(ang) * ((FAN_HUB_R + FAN_BORE_R) * 0.5),
+            -0.012
+          );
+          conduit.rotation.z = ang;
+          statorGroup.add(conduit);
+        }
+      }
+
+      fansLayer.add(statorGroup);
+    });
+
+    // -------------------------------------------------------------------------
+    // 7C. Dense Aluminum Heatsink Fin Stack & Nickel-Plated Heatpipes
+    // -------------------------------------------------------------------------
+    (function buildHeatsink() {
+      // 1. Stamped Aluminum Core Fin Profile (86 fins, y = 0.12..2.22, z in [-0.115, +0.180])
+      const coreFinShape = createBeveledShape([
+        [-0.465, -0.055],
+        [-0.255, -0.055],
+        [-0.235, -0.115],
+        [ 0.235, -0.115],
+        [ 0.255, -0.055],
+        [ 0.465, -0.055],
+        [ 0.465,  0.145],
+        [ 0.425,  0.180],
+        [ 0.260,  0.180],
+        [ 0.240,  0.162],
+        [-0.240,  0.162],
+        [-0.260,  0.180],
+        [-0.425,  0.180],
+        [-0.465,  0.145]
+      ], 0.006);
+      const coreFinGeo = new THREE.ExtrudeGeometry(coreFinShape, {
+        depth: 0.0052,
+        bevelEnabled: false
+      });
+      coreFinGeo.rotateX(Math.PI / 2);
+
+      const coreCount = 86;
+      const coreInst = new THREE.InstancedMesh(coreFinGeo, matHeatsinkFin, coreCount);
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < coreCount; i++) {
+        const y = 0.12 + (i / (coreCount - 1)) * 2.10;
+        dummy.position.set(0.0, y, 0.0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        coreInst.setMatrixAt(i, dummy.matrix);
+      }
+      coreInst.instanceMatrix.needsUpdate = true;
+      coreInst.computeBoundingSphere();
+      heatsinkLayer.add(coreInst);
+
+      // 2. Deep Flow-Through Tail Fin Profile (42 fins, y = 2.24..3.18, z in [-0.268, +0.180])
+      const tailFinShape = createBeveledShape([
+        [-0.465, -0.248],
+        [-0.380, -0.268],
+        [ 0.380, -0.268],
+        [ 0.465, -0.248],
+        [ 0.465,  0.145],
+        [ 0.425,  0.180],
+        [ 0.260,  0.180],
+        [ 0.240,  0.162],
+        [-0.240,  0.162],
+        [-0.260,  0.180],
+        [-0.425,  0.180],
+        [-0.465,  0.145]
+      ], 0.006);
+      const tailFinGeo = new THREE.ExtrudeGeometry(tailFinShape, {
+        depth: 0.0052,
+        bevelEnabled: false
+      });
+      tailFinGeo.rotateX(Math.PI / 2);
+
+      const tailCount = 42;
+      const tailInst = new THREE.InstancedMesh(tailFinGeo, matHeatsinkFin, tailCount);
+      for (let i = 0; i < tailCount; i++) {
+        const y = 2.24 + (i / (tailCount - 1)) * 0.94;
+        dummy.position.set(0.0, y, 0.0);
+        dummy.updateMatrix();
+        tailInst.setMatrixAt(i, dummy.matrix);
+      }
+      tailInst.instanceMatrix.needsUpdate = true;
+      tailInst.computeBoundingSphere();
+      heatsinkLayer.add(tailInst);
+
+      // 3. Stepped Nickel-Plated Vapor-Chamber Coldplate + Corner Mounting Bosses
+      const coldplateBase = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.56, 0.042),
+        matHeatpipe
+      );
+      coldplateBase.position.set(0.02, 1.06, Z_PCB + 0.056);
+      heatsinkLayer.add(coldplateBase);
+
+      const coldplatePedestal = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.36, 0.022),
+        matStainless
+      );
+      coldplatePedestal.position.set(0.02, 1.06, Z_PCB + 0.036);
+      heatsinkLayer.add(coldplatePedestal);
+
+      const bossGeo = new THREE.CylinderGeometry(0.022, 0.026, 0.036, 14);
+      bossGeo.rotateX(Math.PI / 2);
+      [[-0.205, 1.235], [0.215, 1.235], [-0.205, 0.885], [0.215, 0.885]].forEach(([bx, by]) => {
+        const boss = new THREE.Mesh(bossGeo, matStainless);
+        boss.position.set(bx, by, Z_PCB + 0.032);
+        heatsinkLayer.add(boss);
+      });
+
+      // 4. Die-Cast Aluminum VRM/VRAM Structural Midframe Plate
+      const midframeMat = new THREE.MeshStandardMaterial({ color: 0x1b1f25, metalness: 0.76, roughness: 0.38 });
+      const midLeft = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.56, 0.016), midframeMat);
+      midLeft.position.set(-0.32, 1.22, Z_PCB + 0.058);
+      heatsinkLayer.add(midLeft);
+
+      const midRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.48, 0.016), midframeMat);
+      midRight.position.set(0.38, 1.18, Z_PCB + 0.058);
+      heatsinkLayer.add(midRight);
+
+      // 5. 7 Nickel-Plated Copper Heatpipes with Capped Ends + 2 Lower Return Loops
+      const pipeEndGeo = new THREE.SphereGeometry(0.017, 12, 10);
+      const pipeOffsets = [-0.36, -0.24, -0.12, 0.0, 0.12, 0.24, 0.36];
+      pipeOffsets.forEach((px, i) => {
+        const pts = [
+          new THREE.Vector3(px * 0.42 + 0.01, 0.22, Z_HS - 0.02 + (i % 2) * 0.025),
+          new THREE.Vector3(px * 0.34 + 0.02, 1.05, Z_PCB + 0.068),
+          new THREE.Vector3(px * 0.88, 1.88, Z_HS + (i % 2 === 0 ? 0.045 : -0.025)),
+          new THREE.Vector3(px * 0.96, 2.75, Z_HS + (i % 2 === 0 ? -0.05 : 0.025)),
+          new THREE.Vector3(px * 0.92, 3.16, Z_HS - 0.04)
+        ];
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tubeGeo = new THREE.TubeGeometry(curve, 44, 0.017, 12, false);
+        heatsinkLayer.add(new THREE.Mesh(tubeGeo, matHeatpipe));
+
+        const capStart = new THREE.Mesh(pipeEndGeo, matHeatpipe);
+        capStart.position.copy(pts[0]);
+        heatsinkLayer.add(capStart);
+
+        const capEnd = new THREE.Mesh(pipeEndGeo, matHeatpipe);
+        capEnd.position.copy(pts[pts.length - 1]);
+        heatsinkLayer.add(capEnd);
+      });
+    })();
+
+    // -------------------------------------------------------------------------
+    // 7D. Custom PCB, GPU Die, VRAM, VRM Chokes, 3x8-Pin Power & PCIe Gold Fingers
+    // -------------------------------------------------------------------------
+    let biosKnobMesh = null;
+
+    (function buildPCB() {
+      const pcbShape = createBeveledShape([
+        [-HALF_W + 0.08, 0.06, 0.014],
+        [HALF_W - 0.08, 0.06, 0.014],
+        [HALF_W - 0.08, 0.45, 0.012],
+        [HALF_W - 0.02, 0.48, 0.010],
+        [HALF_W + 0.138, 0.495, 0.008],
+        [HALF_W + 0.138, 0.625, 0.006],
+        [HALF_W + 0.045, 0.625, 0.004],
+        [HALF_W + 0.045, 0.665, 0.004],
+        [HALF_W + 0.138, 0.665, 0.006],
+        [HALF_W + 0.138, 1.485, 0.006],
+        [HALF_W + 0.045, 1.485, 0.004],
+        [HALF_W + 0.045, 1.515, 0.004],
+        [HALF_W + 0.175, 1.515, 0.006],
+        [HALF_W + 0.175, 1.575, 0.008],
+        [HALF_W - 0.01, 1.575, 0.008],
+        [HALF_W - 0.01, 1.625, 0.008],
+        [HALF_W + 0.036, 1.64, 0.008],
+        [HALF_W + 0.036, 1.835, 0.008],
+        [HALF_W - 0.06, 1.855, 0.010],
+        [HALF_W - 0.06, 2.20, 0.014],
+        [-HALF_W + 0.08, 2.20, 0.014]
+      ], 0.008);
+
+      const pcbGeo = new THREE.ExtrudeGeometry(pcbShape, {
+        depth: 0.022,
+        bevelEnabled: true,
+        bevelThickness: 0.002,
+        bevelSize: 0.002,
+        bevelSegments: 1
+      });
+      normalizePlanarUVs(pcbGeo, -HALF_W, HALF_W + 0.175, 0.06, 2.20, false);
+
+      const pcbMesh = new THREE.Mesh(pcbGeo, matPcb);
+      pcbMesh.position.z = Z_PCB - 0.013;
+      pcbLayer.add(pcbMesh);
+
+      const dummy = new THREE.Object3D();
+
+      // 1. Gold PCIe Edge Fingers (front & back contacts)
+      const fingerGeo = new THREE.BoxGeometry(0.082, 0.0085, 0.032);
+      const fingerPositions = [];
+      for (let y = 0.512; y < 0.618; y += 0.0135) fingerPositions.push(y);
+      for (let y = 0.678; y < 1.472; y += 0.0135) fingerPositions.push(y);
+
+      const fingersInst = new THREE.InstancedMesh(fingerGeo, matGoldContact, fingerPositions.length);
+      fingerPositions.forEach((fy, idx) => {
+        dummy.position.set(HALF_W + 0.090, fy, Z_PCB);
+        dummy.updateMatrix();
+        fingersInst.setMatrixAt(idx, dummy.matrix);
+      });
+      fingersInst.instanceMatrix.needsUpdate = true;
+      fingersInst.computeBoundingSphere();
+      pcbLayer.add(fingersInst);
+
+      // Front & Back PCIe Retention Tab Markings
+      const asusTabCanvas = document.createElement('canvas');
+      asusTabCanvas.width = 256;
+      asusTabCanvas.height = 64;
+      const aCtx = asusTabCanvas.getContext('2d');
+      aCtx.fillStyle = '#0c0e11';
+      aCtx.fillRect(0, 0, 256, 64);
+      aCtx.fillStyle = '#d9b252';
+      aCtx.font = 'italic 800 38px "Outfit", Arial, sans-serif';
+      aCtx.textAlign = 'center';
+      aCtx.textBaseline = 'middle';
+      aCtx.fillText('ASUS', 128, 33);
+      const asusTabTex = new THREE.CanvasTexture(asusTabCanvas);
+      asusTabTex.colorSpace = THREE.SRGBColorSpace;
+      const asusTabMat = new THREE.MeshStandardMaterial({ map: asusTabTex, roughness: 0.42, metalness: 0.35 });
+      const asusTabFace = new THREE.Mesh(new THREE.PlaneGeometry(0.145, 0.036), asusTabMat);
+      asusTabFace.rotation.z = Math.PI / 2;
+      asusTabFace.position.set(HALF_W + 0.014, 1.738, Z_PCB + 0.014);
+      pcbLayer.add(asusTabFace);
+
+      const icesCanvas = document.createElement('canvas');
+      icesCanvas.width = 512;
+      icesCanvas.height = 64;
+      const iCtx = icesCanvas.getContext('2d');
+      iCtx.fillStyle = '#0a0c0f';
+      iCtx.fillRect(0, 0, 512, 64);
+      iCtx.fillStyle = '#d5dce2';
+      iCtx.font = '600 22px monospace';
+      iCtx.textAlign = 'center';
+      iCtx.textBaseline = 'middle';
+      iCtx.fillText('CAN ICES-003(B)/NMB-003(B)', 256, 33);
+      const icesTex = new THREE.CanvasTexture(icesCanvas);
+      icesTex.colorSpace = THREE.SRGBColorSpace;
+      const icesFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.18, 0.026),
+        new THREE.MeshStandardMaterial({ map: icesTex, roughness: 0.50, metalness: 0.15 })
+      );
+      icesFace.rotation.set(0, Math.PI, -Math.PI / 2);
+      icesFace.position.set(HALF_W + 0.014, 1.738, Z_PCB - 0.016);
+      pcbLayer.add(icesFace);
+
+      // 2. Multi-Piece GPU Die Package (Substrate + Anti-Crush Shim + Silicon Die + 88 Perimeter Decouplers)
+      const gpuSubstrate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.40, 0.40, 0.016),
+        new THREE.MeshStandardMaterial({ color: 0x13382e, roughness: 0.38, metalness: 0.25 })
+      );
+      gpuSubstrate.position.set(0.02, 1.06, Z_PCB + 0.018);
+      pcbLayer.add(gpuSubstrate);
+
+      const shimShape = createBeveledShape([[-0.185, -0.185], [0.185, -0.185], [0.185, 0.185], [-0.185, 0.185]], 0.010);
+      shimShape.holes.push(createBeveledPath([[-0.148, -0.148], [0.148, -0.148], [0.148, 0.148], [-0.148, 0.148]], 0.006));
+      const shimGeo = new THREE.ExtrudeGeometry(shimShape, { depth: 0.012, bevelEnabled: false });
+      const shimFrame = new THREE.Mesh(shimGeo, matStainless);
+      shimFrame.position.set(0.02, 1.06, Z_PCB + 0.026);
+      pcbLayer.add(shimFrame);
+
+      const gpuDie = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.24, 0.014),
+        new THREE.MeshPhysicalMaterial({ color: 0x222830, metalness: 0.94, roughness: 0.06, clearcoat: 1.0 })
+      );
+      gpuDie.position.set(0.02, 1.06, Z_PCB + 0.032);
+      pcbLayer.add(gpuDie);
+
+      const dieDecouplerGeo = new THREE.BoxGeometry(0.009, 0.015, 0.008);
+      const dieDecouplerMat = new THREE.MeshStandardMaterial({ color: 0xc2b290, metalness: 0.55, roughness: 0.30 });
+      const dieDecouplers = new THREE.InstancedMesh(dieDecouplerGeo, dieDecouplerMat, 72);
+      let ddIdx = 0;
+      for (let side = 0; side < 4; side++) {
+        for (let k = 0; k < 18; k++) {
+          const offset = -0.115 + k * (0.23 / 17);
+          const px = side === 0 ? 0.02 + offset : side === 1 ? 0.02 + offset : side === 2 ? -0.112 : 0.152;
+          const py = side === 0 ? 1.202 : side === 1 ? 0.918 : 1.06 + offset;
+          dummy.position.set(px, py, Z_PCB + 0.029);
+          dummy.rotation.set(0, 0, side < 2 ? 0 : Math.PI / 2);
+          dummy.updateMatrix();
+          dieDecouplers.setMatrixAt(ddIdx++, dummy.matrix);
+        }
+      }
+      dummy.rotation.set(0, 0, 0);
+      dieDecouplers.instanceMatrix.needsUpdate = true;
+      dieDecouplers.computeBoundingSphere();
+      pcbLayer.add(dieDecouplers);
+
+      // 3. 8x GDDR6 VRAM Packages + Slate-Blue Thermal Interface Pads
+      const vramGeo = new THREE.BoxGeometry(0.092, 0.072, 0.014);
+      const padGeo = new THREE.BoxGeometry(0.086, 0.066, 0.006);
+      const padMat = new THREE.MeshStandardMaterial({ color: 0x4d6f82, roughness: 0.72, metalness: 0.05 });
+      [
+        [-0.22, 1.22], [-0.22, 1.06], [-0.22, 0.90],
+        [-0.04, 1.32], [0.10, 1.32],
+        [0.28, 1.20], [0.28, 1.02], [0.02, 0.80]
+      ].forEach(([vx, vy]) => {
+        const chip = new THREE.Mesh(vramGeo, matBlackPolymer);
+        chip.position.set(vx, vy, Z_PCB + 0.019);
+        pcbLayer.add(chip);
+        const tPad = new THREE.Mesh(padGeo, padMat);
+        tPad.position.set(vx, vy, Z_PCB + 0.029);
+        pcbLayer.add(tPad);
+      });
+
+      // 4. 16x Marked R22 Alloy VRM Chokes + 16x DrMOS QFN Power Stages + 24x Polymer Solid Caps
+      const chokeTopC = document.createElement('canvas');
+      chokeTopC.width = 128; chokeTopC.height = 128;
+      const ckCtx = chokeTopC.getContext('2d');
+      ckCtx.fillStyle = '#2d3138';
+      ckCtx.fillRect(0, 0, 128, 128);
+      ckCtx.strokeStyle = '#484e58';
+      ckCtx.lineWidth = 6;
+      ckCtx.strokeRect(8, 8, 112, 112);
+      ckCtx.fillStyle = '#aeb6c0';
+      ckCtx.font = '700 34px monospace';
+      ckCtx.textAlign = 'center';
+      ckCtx.textBaseline = 'middle';
+      ckCtx.fillText('R22', 64, 52);
+      ckCtx.font = '600 18px monospace';
+      ckCtx.fillText('TUF', 64, 88);
+      const chokeTopTex = new THREE.CanvasTexture(chokeTopC);
+      chokeTopTex.colorSpace = THREE.SRGBColorSpace;
+
+      const chokeGeo = new THREE.BoxGeometry(0.068, 0.068, 0.040);
+      const chokeSideMat = new THREE.MeshStandardMaterial({ color: 0x262930, metalness: 0.62, roughness: 0.40 });
+      const chokeTopMat = new THREE.MeshStandardMaterial({ map: chokeTopTex, metalness: 0.45, roughness: 0.44 });
+      const chokeInst = new THREE.InstancedMesh(
+        chokeGeo,
+        [chokeSideMat, chokeSideMat, chokeSideMat, chokeSideMat, chokeTopMat, chokeSideMat],
+        16
+      );
+
+      const mosfetGeo = new THREE.BoxGeometry(0.042, 0.046, 0.012);
+      const mosfetMat = new THREE.MeshStandardMaterial({ color: 0x0e1014, metalness: 0.35, roughness: 0.32 });
+      const mosfetInst = new THREE.InstancedMesh(mosfetGeo, mosfetMat, 16);
+
+      for (let i = 0; i < 16; i++) {
+        const isLeft = i < 8;
+        const col = isLeft ? -0.37 : 0.39;
+        const row = 0.56 + (i % 8) * 0.135;
+        dummy.position.set(col, row, Z_PCB + 0.032);
+        dummy.updateMatrix();
+        chokeInst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(isLeft ? col - 0.064 : col + 0.050, row, Z_PCB + 0.018);
+        dummy.updateMatrix();
+        mosfetInst.setMatrixAt(i, dummy.matrix);
+      }
+      chokeInst.instanceMatrix.needsUpdate = true;
+      chokeInst.computeBoundingSphere();
+      mosfetInst.instanceMatrix.needsUpdate = true;
+      mosfetInst.computeBoundingSphere();
+      pcbLayer.add(chokeInst, mosfetInst);
+
+      // Marked Cylindrical Polymer Solid Capacitors (silver aluminum cans with blue polarity top band)
+      const capTopC = document.createElement('canvas');
+      capTopC.width = 128; capTopC.height = 128;
+      const cpCtx = capTopC.getContext('2d');
+      cpCtx.fillStyle = '#c8cfd6';
+      cpCtx.fillRect(0, 0, 128, 128);
+      cpCtx.fillStyle = '#1d3b70';
+      cpCtx.beginPath();
+      cpCtx.arc(64, 64, 54, -Math.PI * 0.35, Math.PI * 0.35);
+      cpCtx.fill();
+      cpCtx.fillStyle = '#242830';
+      cpCtx.font = '700 22px monospace';
+      cpCtx.textAlign = 'center';
+      cpCtx.fillText('270', 50, 68);
+      const capTopTex = new THREE.CanvasTexture(capTopC);
+      capTopTex.colorSpace = THREE.SRGBColorSpace;
+
+      const smdCanGeo = new THREE.CylinderGeometry(0.021, 0.021, 0.044, 18);
+      smdCanGeo.rotateX(Math.PI / 2);
+      const smdTopMat = new THREE.MeshStandardMaterial({ map: capTopTex, metalness: 0.72, roughness: 0.25 });
+      const smdCapCoords = [];
+      for (let sy = 0.56; sy <= 1.98; sy += 0.155) smdCapCoords.push([HALF_W - 0.115, sy]);
+      for (let sy = 0.58; sy <= 1.56; sy += 0.165) smdCapCoords.push([-HALF_W + 0.095, sy]);
+      smdCapCoords.push([-0.34, 1.68], [-0.34, 1.84], [-0.34, 2.00], [-0.26, 2.08]);
+
+      const smdInst = new THREE.InstancedMesh(smdCanGeo, [matStainless, smdTopMat, matStainless], smdCapCoords.length);
+      smdCapCoords.forEach(([cx, cy], idx) => {
+        dummy.position.set(cx, cy, Z_PCB + 0.032);
+        dummy.updateMatrix();
+        smdInst.setMatrixAt(idx, dummy.matrix);
+      });
+      smdInst.instanceMatrix.needsUpdate = true;
+      smdInst.computeBoundingSphere();
+      pcbLayer.add(smdInst);
+
+      // 18 Rectangular Tantalum POSCAPs behind GPU & Power Rail
+      const poscapGeo = new THREE.BoxGeometry(0.034, 0.022, 0.012);
+      const poscapInst = new THREE.InstancedMesh(poscapGeo, matBlackPolymer, 18);
+      for (let p = 0; p < 18; p++) {
+        const px = p < 9 ? -0.27 : 0.28;
+        const py = 1.38 + (p % 9) * 0.068;
+        dummy.position.set(px, py, Z_PCB + 0.018);
+        dummy.updateMatrix();
+        poscapInst.setMatrixAt(p, dummy.matrix);
+      }
+      poscapInst.instanceMatrix.needsUpdate = true;
+      poscapInst.computeBoundingSphere();
+      pcbLayer.add(poscapInst);
+
+      // 5. Realistic Matte-Black 3x8-Pin PCIe Power Connectors (Flush on PCB +Z Face, Hollow 2x4 Cavities, Latches & Pins)
+      const pwrBase = new THREE.Group();
+      pwrBase.position.set(-0.455, 1.84, Z_PCB + 0.062);
+      pcbLayer.add(pwrBase);
+
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0xdff8ff, emissive: 0x38d8ff, emissiveIntensity: 1.4, roughness: 0.25 });
+      const shuntMat = new THREE.MeshStandardMaterial({ color: 0x20252a, metalness: 0.72, roughness: 0.30 });
+      const cavityBackMat = new THREE.MeshStandardMaterial({ color: 0x050608, metalness: 0.05, roughness: 0.85 });
+
+      [-0.18, 0, 0.18].forEach((py) => {
+        // Rear solid nylon housing body soldered onto +Z PCB face (X in [-0.447, -0.397], Z in [-0.182, -0.084])
+        const rearBody = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.160, 0.098), matBlackPolymer);
+        rearBody.position.set(0.032, py, 0);
+        pwrBase.add(rearBody);
+
+        // Deep dark socket backplate inside the 2x4 shroud
+        const cavityBack = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.140, 0.078), cavityBackMat);
+        cavityBack.position.set(0.005, py, 0);
+        pwrBase.add(cavityBack);
+
+        // Hollow 2x4 Shroud Perimeter Walls (open face at X = -0.513)
+        const wallZTop = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.160, 0.011), matBlackPolymer);
+        wallZTop.position.set(-0.025, py, 0.0435);
+        const wallZBot = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.160, 0.011), matBlackPolymer);
+        wallZBot.position.set(-0.025, py, -0.0435);
+        const wallYLeft = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.011, 0.098), matBlackPolymer);
+        wallYLeft.position.set(-0.025, py - 0.0745, 0);
+        const wallYRight = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.011, 0.098), matBlackPolymer);
+        wallYRight.position.set(-0.025, py + 0.0745, 0);
+        pwrBase.add(wallZTop, wallZBot, wallYLeft, wallYRight);
+
+        // Internal 2x4 Grid Dividers (1 horizontal Z-web + 3 vertical Y-webs)
+        const divZ = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.142, 0.007), matBlackPolymer);
+        divZ.position.set(-0.025, py, 0);
+        pwrBase.add(divZ);
+        [-0.035, 0, 0.035].forEach((dy) => {
+          const divY = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.007, 0.080), matBlackPolymer);
+          divY.position.set(-0.025, py + dy, 0);
+          pwrBase.add(divY);
+        });
+
+        // Top/Rear Retention Locking Latch Ramp & Release Clip (facing -Z in backplate notch past PCB edge)
+        const latchBridge = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.042, 0.014), matBlackPolymer);
+        latchBridge.position.set(-0.038, py, -0.055);
+        pwrBase.add(latchBridge);
+        const latchHook = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.036, 0.012), matHeatsinkFin);
+        latchHook.position.set(-0.048, py, -0.061);
+        pwrBase.add(latchHook);
+
+        // 2x4 Recessed Contact Pins + Rear PCB Through-Hole Solder Pins
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 2; c++) {
+            const cyOff = py - 0.0525 + r * 0.035;
+            const czOff = -0.021 + c * 0.042;
+
+            const pin = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.008, 0.008), matStainless);
+            pin.position.set(-0.016, cyOff, czOff);
+            pwrBase.add(pin);
+
+            const rearSolderPin = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.018, 6), matStainless);
+            rearSolderPin.rotation.x = Math.PI / 2;
+            rearSolderPin.position.set(-0.005 + c * 0.018, cyOff, -0.080);
+            pwrBase.add(rearSolderPin);
+          }
+        }
+
+        // Current-Sense Shunt Resistor + Diagnostic Power LED beside each 8-pin header
+        const shunt = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.044, 0.012), shuntMat);
+        shunt.position.set(0.092, py, -0.044);
+        pwrBase.add(shunt);
+
+        const pwrLed = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.008), ledMat);
+        pwrLed.position.set(0.003, py - 0.064, -0.078);
+        pwrBase.add(pwrLed);
+      });
+
+      // 6. Internal Micro-JST PWM Fan & ARGB Headers + Routed Black Braided Wire Bundles
+      const jstHousingMat = new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.45, metalness: 0.05 });
+      const wireMat = new THREE.MeshStandardMaterial({ color: 0x101215, roughness: 0.62, metalness: 0.08 });
+      [
+        [-0.38, 0.34, -0.49, 0.54],
+        [-0.34, 2.14, -0.46, 2.38],
+        [-0.22, 2.13, -0.34, 2.55]
+      ].forEach(([hx, hy, tx, ty]) => {
+        const hdr = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.024, 0.022), jstHousingMat);
+        hdr.position.set(hx, hy, Z_PCB + 0.022);
+        pcbLayer.add(hdr);
+
+        [-0.008, 0.008].forEach((wo) => {
+          const wCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(hx, hy + wo, Z_PCB + 0.024),
+            new THREE.Vector3((hx + tx) * 0.5, (hy + ty) * 0.5 + wo, Z_PCB + 0.08),
+            new THREE.Vector3(tx, ty, Z_HS + 0.05)
+          ]);
+          pcbLayer.add(new THREE.Mesh(new THREE.TubeGeometry(wCurve, 14, 0.0045, 6, false), wireMat));
+        });
+      });
+
+      // 7. Rear GPU Interposer + Dense 4-Bank 192-MLCC Cluster inside X-Bracket Window
+      const rearInterposer = new THREE.Mesh(
+        new THREE.BoxGeometry(0.172, 0.212, 0.008),
+        new THREE.MeshStandardMaterial({ color: 0x133229, roughness: 0.42, metalness: 0.25 })
+      );
+      rearInterposer.position.set(0.005, 1.06, Z_PCB - 0.022);
+      pcbLayer.add(rearInterposer);
+
+      const capBodyGeo = new THREE.BoxGeometry(0.0052, 0.0096, 0.007);
+      const capTermGeo = new THREE.BoxGeometry(0.0056, 0.0124, 0.006);
+      const capBodyMat = new THREE.MeshStandardMaterial({ color: 0xb99d74, metalness: 0.25, roughness: 0.36 });
+      const capTermMat = new THREE.MeshStandardMaterial({ color: 0xe3e8ee, metalness: 0.86, roughness: 0.20 });
+
+      const mlccCount = 192; // 4 sub-quadrants x 6 cols x 8 rows
+      const capBodyInst = new THREE.InstancedMesh(capBodyGeo, capBodyMat, mlccCount);
+      const capTermInst = new THREE.InstancedMesh(capTermGeo, capTermMat, mlccCount);
+      let mIdx = 0;
+      for (let qx = 0; qx < 2; qx++) {
+        for (let qy = 0; qy < 2; qy++) {
+          const baseX = qx === 0 ? -0.068 : 0.018;
+          const baseY = qy === 0 ? 0.972 : 1.072;
+          for (let col = 0; col < 6; col++) {
+            for (let row = 0; row < 8; row++) {
+              dummy.position.set(baseX + col * 0.0112, baseY + row * 0.0112, Z_PCB - 0.028);
+              dummy.updateMatrix();
+              capTermInst.setMatrixAt(mIdx, dummy.matrix);
+              dummy.position.set(baseX + col * 0.0112, baseY + row * 0.0112, Z_PCB - 0.029);
+              dummy.updateMatrix();
+              capBodyInst.setMatrixAt(mIdx, dummy.matrix);
+              mIdx++;
+            }
+          }
+        }
+      }
+      [capBodyInst, capTermInst].forEach((inst) => {
+        inst.instanceMatrix.needsUpdate = true;
+        inst.computeBoundingSphere();
+        pcbLayer.add(inst);
+      });
+
+      const biosBase = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.045), matBlackPolymer);
+      biosBase.position.set(-0.39, 0.495, Z_PCB - 0.032);
+      pcbLayer.add(biosBase);
+
+      biosKnobMesh = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.038, 0.055), matStainless);
+      biosKnobMesh.position.set(-0.39, 0.515, Z_PCB - 0.042);
+      pcbLayer.add(biosKnobMesh);
+    })();
+
+    // -------------------------------------------------------------------------
+    // 7E. Metal Backplate with Flow-Through TUF Cutout, X-Bracket & Screws
+    // -------------------------------------------------------------------------
+    (function buildBackplate() {
+      const bpW = HALF_W - 0.04; // 0.515
+      const bpShape = createBeveledShape([
+        [-bpW + 0.04, 0.04, 0.024],
+        [bpW - 0.04, 0.04, 0.024],
+        [bpW, 0.08, 0.024],
+        [bpW, 0.41, 0.016],
+        [bpW - 0.060, 0.45, 0.016],
+        [bpW - 0.060, 1.56, 0.016],
+        [bpW, 1.60, 0.016],
+        [bpW, GPU_H - 0.08, 0.024],
+        [bpW - 0.04, GPU_H - 0.04, 0.024],
+        [-bpW + 0.04, GPU_H - 0.04, 0.024],
+        [-bpW, GPU_H - 0.08, 0.024],
+        [-bpW, 2.16, 0.016],
+        [-bpW + 0.078, 2.14, 0.016],
+        [-bpW + 0.078, 1.54, 0.016],
+        [-bpW, 1.52, 0.016],
+        [-bpW, 0.08, 0.024]
+      ], 0.018);
+
+      const fcX = 0.01, fcY = 2.66;
+      const topTrap = createBeveledPath([
+        [fcX - 0.30, fcY + 0.37],
+        [fcX + 0.30, fcY + 0.37],
+        [fcX + 0.12, fcY + 0.15],
+        [fcX - 0.12, fcY + 0.15]
+      ], 0.014);
+      bpShape.holes.push(topTrap);
+
+      const botTrap = createBeveledPath([
+        [fcX - 0.12, fcY - 0.15],
+        [fcX + 0.12, fcY - 0.15],
+        [fcX + 0.30, fcY - 0.37],
+        [fcX - 0.30, fcY - 0.37]
+      ], 0.014);
+      bpShape.holes.push(botTrap);
+
+      const leftTrap = createBeveledPath([
+        [fcX - 0.35, fcY + 0.32],
+        [fcX - 0.15, fcY + 0.10],
+        [fcX - 0.15, fcY - 0.10],
+        [fcX - 0.35, fcY - 0.32]
+      ], 0.014);
+      bpShape.holes.push(leftTrap);
+
+      const rightTrap = createBeveledPath([
+        [fcX + 0.35, fcY + 0.32],
+        [fcX + 0.35, fcY - 0.32],
+        [fcX + 0.15, fcY - 0.10],
+        [fcX + 0.15, fcY + 0.10]
+      ], 0.014);
+      bpShape.holes.push(rightTrap);
+
+      const tufWingCut1 = createBeveledPath([
+        [fcX - 0.090, fcY + 0.08],
+        [fcX - 0.030, fcY + 0.08],
+        [fcX - 0.030, fcY - 0.075],
+        [fcX - 0.090, fcY - 0.04]
+      ], 0.004);
+      bpShape.holes.push(tufWingCut1);
+
+      const tufWingCut2 = createBeveledPath([
+        [fcX - 0.015, fcY + 0.08],
+        [fcX + 0.015, fcY + 0.08],
+        [fcX + 0.015, fcY - 0.095],
+        [fcX - 0.015, fcY - 0.095]
+      ], 0.004);
+      bpShape.holes.push(tufWingCut2);
+
+      const tufWingCut3 = createBeveledPath([
+        [fcX + 0.030, fcY + 0.08],
+        [fcX + 0.090, fcY + 0.08],
+        [fcX + 0.090, fcY - 0.04],
+        [fcX + 0.030, fcY - 0.075]
+      ], 0.004);
+      bpShape.holes.push(tufWingCut3);
+
+      const gpuRearCut = createBeveledPath([
+        [-0.098, 0.935],
+        [0.108, 0.935],
+        [0.108, 1.185],
+        [-0.098, 1.185]
+      ], 0.018);
+      bpShape.holes.push(gpuRearCut);
+
+      const biosCut = createBeveledPath([
+        [-0.45, 0.43],
+        [-0.33, 0.43],
+        [-0.33, 0.56],
+        [-0.45, 0.56]
+      ], 0.012);
+      bpShape.holes.push(biosCut);
+
+      const bpGeo = new THREE.ExtrudeGeometry(bpShape, {
+        depth: 0.026,
+        bevelEnabled: true,
+        bevelThickness: 0.012,
+        bevelSize: 0.007,
+        bevelSegments: 1
+      });
+      normalizePlanarUVs(bpGeo, -bpW, bpW, 0.04, GPU_H - 0.04, true);
+
+      const bpMesh = new THREE.Mesh(bpGeo, matBackplate);
+      bpMesh.position.z = Z_BACK;
+      bpMesh.castShadow = true;
+      bpMesh.receiveShadow = true;
+      backplateLayer.add(bpMesh);
+
+      // Subtle stamped structural ridge near tail edge (matches real backplate)
+      const tailRibGeo = new THREE.ExtrudeGeometry(
+        createBeveledShape([[-0.38, -0.010], [0.38, -0.010], [0.38, 0.010], [-0.38, 0.010]], 0.006),
+        { depth: 0.006, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1 }
+      );
+      const tailRib = new THREE.Mesh(tailRibGeo, matTealTrim);
+      tailRib.position.set(0.0, 3.165, Z_BACK - 0.014);
+      backplateLayer.add(tailRib);
+
+      const xShape = createBeveledShape([
+        [-0.215, 1.285, 0.018],
+        [-0.085, 1.215, 0.012],
+        [0.095, 1.215, 0.012],
+        [0.225, 1.285, 0.018],
+        [0.255, 1.235, 0.018],
+        [0.148, 1.125, 0.014],
+        [0.148, 0.995, 0.014],
+        [0.255, 0.885, 0.018],
+        [0.225, 0.835, 0.018],
+        [0.095, 0.905, 0.012],
+        [-0.085, 0.905, 0.012],
+        [-0.215, 0.835, 0.018],
+        [-0.245, 0.885, 0.018],
+        [-0.138, 0.995, 0.014],
+        [-0.138, 1.125, 0.014],
+        [-0.245, 1.235, 0.018]
+      ], 0.012);
+
+      const xInner = createBeveledPath([
+        [-0.088, 0.948],
+        [0.098, 0.948],
+        [0.098, 1.172],
+        [-0.088, 1.172]
+      ], 0.014);
+      xShape.holes.push(xInner);
+
+      const xGeo = new THREE.ExtrudeGeometry(xShape, {
+        depth: 0.018,
+        bevelEnabled: true,
+        bevelThickness: 0.004,
+        bevelSize: 0.004,
+        bevelSegments: 1
+      });
+      const xBracket = new THREE.Mesh(
+        xGeo,
+        new THREE.MeshStandardMaterial({ color: 0x15171b, metalness: 0.82, roughness: 0.28 })
+      );
+      xBracket.position.z = Z_BACK - 0.018;
+      backplateLayer.add(xBracket);
+
+      const screwGeo = new THREE.CylinderGeometry(0.020, 0.020, 0.014, 16);
+      screwGeo.rotateX(Math.PI / 2);
+      const screwDriveGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 0.016, 6);
+      screwDriveGeo.rotateX(Math.PI / 2);
+
+      const xScrewMat = new THREE.MeshStandardMaterial({ color: 0xbac4ce, metalness: 0.92, roughness: 0.22 });
+      const bpScrewMat = new THREE.MeshStandardMaterial({ color: 0x1e2228, metalness: 0.88, roughness: 0.26 });
+
+      const xScrewCoords = [[-0.205, 1.235], [0.215, 1.235], [-0.205, 0.885], [0.215, 0.885]];
+      const bpScrewCoords = [
+        [-0.45, 3.18], [0.45, 3.18], [-0.45, 0.12], [0.45, 0.12],
+        [-0.18, 2.02], [0.06, 2.08], [0.30, 1.98],
+        [-0.42, 1.44], [0.44, 1.62], [0.02, 0.14],
+        [-0.38, 1.95], [0.36, 0.42]
+      ];
+
+      const xScrewInst = new THREE.InstancedMesh(screwGeo, xScrewMat, xScrewCoords.length);
+      const bpScrewInst = new THREE.InstancedMesh(screwGeo, bpScrewMat, bpScrewCoords.length);
+      const driveInst = new THREE.InstancedMesh(screwDriveGeo, matBlackPolymer, xScrewCoords.length + bpScrewCoords.length);
+      const dummy = new THREE.Object3D();
+
+      xScrewCoords.forEach(([sx, sy], i) => {
+        dummy.position.set(sx, sy, Z_BACK - 0.023);
+        dummy.updateMatrix();
+        xScrewInst.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(sx, sy, Z_BACK - 0.025);
+        dummy.updateMatrix();
+        driveInst.setMatrixAt(i, dummy.matrix);
+      });
+      bpScrewCoords.forEach(([sx, sy], i) => {
+        dummy.position.set(sx, sy, Z_BACK - 0.011);
+        dummy.updateMatrix();
+        bpScrewInst.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(sx, sy, Z_BACK - 0.013);
+        dummy.updateMatrix();
+        driveInst.setMatrixAt(xScrewCoords.length + i, dummy.matrix);
+      });
+      [xScrewInst, bpScrewInst, driveInst].forEach((inst) => {
+        inst.instanceMatrix.needsUpdate = true;
+        inst.computeBoundingSphere();
+        backplateLayer.add(inst);
+      });
+    })();
+
+    // -------------------------------------------------------------------------
+    // 7F. Stamped Stainless Steel 304 I/O Bracket, 3x DP + HDMI, Vents & Screws
+    // -------------------------------------------------------------------------
+    function createIOBracketTexture() {
+      const W = 512, H = 1024;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#4d5258');
+      grad.addColorStop(0.45, '#5b6168');
+      grad.addColorStop(1, '#3e4247');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < 4500; i++) {
+        const x = Math.random() * W;
+        const y = Math.random() * H;
+        ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 18 + Math.random() * 60, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#dde2e8';
+      ctx.font = '600 22px "Outfit", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      [
+        ['DP', 100, 196],
+        ['DP', 100, 377],
+        ['DP', 100, 558],
+        ['HDMI', 100, 749]
+      ].forEach(([txt, tx, ty]) => ctx.fillText(txt, tx, ty));
+
+      ctx.font = '500 21px "Outfit", Arial, sans-serif';
+      ctx.fillText('Stainless Steel 304', 256, 890);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+      return tex;
+    }
+
+    (function buildIOBracket() {
+      const ioShape = createBeveledShape([
+        [-0.27, -0.28, 0.014],
+        [0.54, -0.28, 0.014],
+        [0.57, -0.26, 0.012],
+        [0.69, -0.26, 0.016],
+        [0.69, -0.19, 0.016],
+        [0.60, -0.155, 0.012],
+        [0.60, -0.085, 0.012],
+        [0.69, -0.05, 0.016],
+        [0.69, 0.02, 0.016],
+        [0.57, 0.02, 0.012],
+        [0.54, 0.03, 0.014],
+        [-0.27, 0.03, 0.014]
+      ], 0.014);
+
+      function addIoHole(x0, x1, z0, z1) {
+        ioShape.holes.push(createBeveledPath([[x0, z0], [x0, z1], [x1, z1], [x1, z0]], 0.005));
+      }
+
+      [[-0.22, -0.15], [-0.05, 0.02], [0.12, 0.19], [0.29, 0.36]].forEach(([x0, x1]) => {
+        addIoHole(x0, x1, -0.148, -0.114);
+      });
+
+      [
+        [-0.24, -0.205, -0.094, 0.008],
+        [-0.19, -0.155, -0.094, 0.008],
+        [-0.14, -0.105, -0.094, -0.044],
+        [-0.09, -0.055, -0.094, 0.008],
+        [-0.04, -0.005, -0.094, 0.008],
+        [ 0.01,  0.045, -0.094, 0.008],
+        [ 0.06,  0.095, -0.094, 0.008],
+        [ 0.11,  0.145, -0.094, 0.008],
+        [ 0.16,  0.195, -0.094, 0.008],
+        [ 0.21,  0.245, -0.094, -0.044],
+        [ 0.26,  0.295, -0.094, 0.008],
+        [ 0.31,  0.345, -0.094, 0.008],
+        [ 0.36,  0.395, -0.094, 0.008],
+        [ 0.41,  0.448, -0.094, 0.008],
+        [ 0.462, 0.498, -0.094, 0.008]
+      ].forEach(([x0, x1, z0, z1]) => addIoHole(x0, x1, z0, z1));
+
+      const ioGeo = new THREE.ExtrudeGeometry(ioShape, {
+        depth: 0.016,
+        bevelEnabled: true,
+        bevelThickness: 0.0025,
+        bevelSize: 0.0025,
+        bevelSegments: 1
+      });
+      ioGeo.rotateX(Math.PI / 2);
+
+      const ioPos = ioGeo.attributes.position;
+      const ioUv = ioGeo.attributes.uv;
+      for (let i = 0; i < ioPos.count; i++) {
+        const vx = ioPos.getX(i);
+        const vz = ioPos.getZ(i);
+        ioUv.setXY(i, (vz + 0.28) / 0.31, 1.0 - (vx + 0.27) / 0.96);
+      }
+      ioUv.needsUpdate = true;
+
+      const ioMat = new THREE.MeshStandardMaterial({
+        map: createIOBracketTexture(),
+        metalness: 0.86,
+        roughness: 0.28
+      });
+
+      const ioPlate = new THREE.Mesh(ioGeo, ioMat);
+      ioPlate.position.y = 0.024;
+      ioPlate.castShadow = true;
+      ioPlate.receiveShadow = true;
+      ioBracketLayer.add(ioPlate);
+
+      const ioFlangeGeo = new THREE.ExtrudeGeometry(
+        createBeveledShape([[-0.16, -0.020], [0.16, -0.020], [0.16, 0.020], [-0.16, 0.020]], 0.008),
+        { depth: 0.012, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1 }
+      );
+      ioFlangeGeo.rotateY(Math.PI / 2);
+      const ioTopFlange = new THREE.Mesh(ioFlangeGeo, matStainless);
+      ioTopFlange.position.set(-0.282, 0.038, -0.135);
+      ioBracketLayer.add(ioTopFlange);
+
+      const matDarkScrew = new THREE.MeshStandardMaterial({ color: 0x1b1e23, metalness: 0.78, roughness: 0.32 });
+
+      // 3x DisplayPort + 1x HDMI Connectors
+      [
+        { x: -0.175, isHdmi: false },
+        { x: -0.005, isHdmi: false },
+        { x:  0.165, isHdmi: false },
+        { x:  0.340, isHdmi: true }
+      ].forEach(({ x, isHdmi }) => {
+        const pShape = new THREE.Shape();
+        if (isHdmi) {
+          pShape.moveTo(-0.056, -0.016);
+          pShape.lineTo(0.056, -0.016);
+          pShape.lineTo(0.056, 0.008);
+          pShape.lineTo(0.044, 0.018);
+          pShape.lineTo(-0.044, 0.018);
+          pShape.lineTo(-0.056, 0.008);
+        } else {
+          pShape.moveTo(-0.058, -0.016);
+          pShape.lineTo(0.058, -0.016);
+          pShape.lineTo(0.058, 0.018);
+          pShape.lineTo(-0.046, 0.018);
+          pShape.lineTo(-0.058, 0.006);
+        }
+        pShape.closePath();
+        const collarGeo = new THREE.ExtrudeGeometry(pShape, { depth: 0.026, bevelEnabled: false });
+        collarGeo.rotateX(Math.PI / 2);
+        const collar = new THREE.Mesh(collarGeo, matStainless);
+        collar.position.set(x, 0.026, -0.220);
+        ioBracketLayer.add(collar);
+
+        const cavity = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.024, 0.024), matBlackPolymer);
+        cavity.position.set(x, 0.014, -0.220);
+        ioBracketLayer.add(cavity);
+
+        const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.008, 0.006), matDarkScrew);
+        tongue.position.set(x, 0.012, -0.220);
+        ioBracketLayer.add(tongue);
+      });
+
+      // 6 Black Phillips Bracket Screws
+      const screwHeadGeo = new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16);
+      const screwSlotGeo = new THREE.BoxGeometry(0.018, 0.004, 0.004);
+      [
+        [-0.110, -0.131], [0.055, -0.131], [0.225, -0.131], [0.395, -0.131],
+        [-0.122, -0.016], [0.227, -0.016]
+      ].forEach(([sx, sz]) => {
+        const sg = new THREE.Group();
+        sg.position.set(sx, 0.003, sz);
+        sg.add(new THREE.Mesh(screwHeadGeo, matDarkScrew));
+        const sl1 = new THREE.Mesh(screwSlotGeo, matBlackPolymer);
+        sl1.position.y = -0.003;
+        const sl2 = new THREE.Mesh(screwSlotGeo, matBlackPolymer);
+        sl2.position.y = -0.003;
+        sl2.rotation.y = Math.PI / 2;
+        sg.add(sl1, sl2);
+        ioBracketLayer.add(sg);
+      });
+    })();
+
+    // -------------------------------------------------------------------------
+    // 8. Interactive State, Camera Presets, Damping & Software-WebGL Paced Loop
+    // -------------------------------------------------------------------------
+    const cameraPresets = {
+      front:  { pos: new THREE.Vector3(3.05, 2.20, 6.10), target: new THREE.Vector3(0.0, 1.64, 0.0) },
+      back:   { pos: new THREE.Vector3(2.95, 2.20, -6.10), target: new THREE.Vector3(0.0, 1.64, 0.0) },
+      spine:  { pos: new THREE.Vector3(-4.85, 1.70, -0.65), target: new THREE.Vector3(-0.20, 1.65, 0.0) },
+      pcie:   { pos: new THREE.Vector3(4.70, 1.55, 2.55), target: new THREE.Vector3(0.25, 1.55, 0.0) },
+      top:    { pos: new THREE.Vector3(1.15, 4.65, -2.15), target: new THREE.Vector3(0.0, 2.72, 0.0) },
+      bottom: { pos: new THREE.Vector3(0.24, -2.95, 0.0), target: new THREE.Vector3(0.06, 0.02, 0.0) }
+    };
+
+    const state = {
+      explodeTarget: 0,
+      explodeCurrent: 0,
+      fanSpeedTarget: 1.0,
+      fanSpeedCurrent: 1.0,
+      pMode: true,
+      upright: true,
+      poseProgressTarget: 0,
+      poseProgressCurrent: 0,
+      autoOrbit: false,
+      camTransition: null
+    };
+
+    const hudHeader = document.getElementById('hudHeader');
+    const dockWrapper = document.getElementById('dockWrapper');
+    const toggleDockBtn = document.getElementById('toggleDockBtn');
+    const toggleDockLabel = document.getElementById('toggleDockLabel');
+    const explodeSlider = document.getElementById('explodeSlider');
+    const explodeVal = document.getElementById('explodeVal');
+    const biosBtn = document.getElementById('biosBtn');
+    const poseBtn = document.getElementById('poseBtn');
+    const orbitBtn = document.getElementById('orbitBtn');
+
+    function setDockCollapsed(collapsed) {
+      dockWrapper.classList.toggle('collapsed', collapsed);
+      hudHeader.classList.toggle('hud-hidden', collapsed);
+      toggleDockBtn.setAttribute('aria-expanded', String(!collapsed));
+      toggleDockLabel.textContent = collapsed ? '‹ Controls' : 'Hide ›';
+    }
+
+    toggleDockBtn.addEventListener('click', () => {
+      setDockCollapsed(!dockWrapper.classList.contains('collapsed'));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'h' || e.key === 'H') {
+        setDockCollapsed(!dockWrapper.classList.contains('collapsed'));
+      }
+    });
+
+    document.querySelectorAll('#cameraPresets .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#cameraPresets .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const preset = cameraPresets[btn.dataset.view];
+        if (preset) {
+          state.camTransition = {
+            pos: preset.pos.clone(),
+            target: preset.target.clone()
+          };
+        }
+      });
+    });
+
+    controls.addEventListener('start', () => {
+      state.camTransition = null;
+    });
+
+    explodeSlider.addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      explodeVal.textContent = `${pct}%`;
+      state.explodeTarget = pct / 100;
+    });
+
+    document.querySelectorAll('#fanSpeedGroup .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#fanSpeedGroup .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.fanSpeedTarget = Number(btn.dataset.speed);
+      });
+    });
+
+    biosBtn.addEventListener('click', () => {
+      state.pMode = !state.pMode;
+      biosBtn.textContent = state.pMode ? 'P Mode' : 'Q Mode';
+      biosBtn.classList.toggle('active', state.pMode);
+      if (biosKnobMesh) {
+        biosKnobMesh.position.y = state.pMode ? 0.515 : 0.475;
+      }
+      matTufEmissive.emissiveIntensity = state.pMode ? 2.3 : 1.05;
+    });
+
+    poseBtn.addEventListener('click', () => {
+      state.upright = !state.upright;
+      poseBtn.textContent = state.upright ? 'Upright' : 'Horizontal';
+      poseBtn.classList.toggle('active', !state.upright);
+      state.poseProgressTarget = state.upright ? 0 : 1;
+      state.camTransition = state.upright
+        ? { pos: new THREE.Vector3(3.05, 2.20, 6.10), target: new THREE.Vector3(0.0, 1.64, 0.0) }
+        : { pos: new THREE.Vector3(0.0, 1.65, 4.55), target: new THREE.Vector3(0.0, 1.65, 0.0) };
+    });
+
+    orbitBtn.addEventListener('click', () => {
+      state.autoOrbit = !state.autoOrbit;
+      controls.autoRotate = isSoftwareGl ? false : state.autoOrbit;
+      orbitBtn.classList.toggle('active', state.autoOrbit);
+    });
+
+    const backdropThemes = {
+      obsidian: {
+        label: 'Obsidian',
+        sceneBg: 0x0c0e11,
+        vars: {
+          '--bg': '#0c0e11',
+          '--surface': 'rgba(13, 17, 23, 0.72)',
+          '--surface-elevated': 'rgba(22, 28, 37, 0.88)',
+          '--seg-bg': 'rgba(8, 10, 14, 0.65)',
+          '--btn-bg': 'rgba(255, 255, 255, 0.03)',
+          '--hover-bg': 'rgba(255, 255, 255, 0.08)',
+          '--border': 'rgba(255, 255, 255, 0.09)',
+          '--border-subtle': 'rgba(255, 255, 255, 0.05)',
+          '--text-primary': '#f2f5f9',
+          '--text-secondary': '#8f9bad',
+          '--edition-color': '#d6e4f0',
+          '--hint-color': 'rgba(143, 155, 173, 0.75)',
+          '--accent': '#e0b34c',
+          '--accent-cyan': '#38d9ff',
+          '--accent-soft': 'rgba(224, 179, 76, 0.16)',
+          '--cyan-soft': 'rgba(56, 217, 255, 0.12)',
+          '--active-text': '#f4cb6e',
+          '--active-cyan-text': '#8eeaff',
+          '--radeon-grad': 'linear-gradient(90deg, #f3d27a 0%, #e0b34c 55%, #7de8ff 100%)',
+          '--title-shadow': '0 2px 14px rgba(0, 0, 0, 0.75)',
+          '--meta-shadow': '0 1px 8px rgba(0, 0, 0, 0.8)',
+          '--slider-track': 'rgba(255, 255, 255, 0.14)',
+          '--slider-thumb-border': '#10151c',
+          '--dock-shadow': '0 20px 50px rgba(0, 0, 0, 0.55)'
+        }
+      },
+      teal: {
+        label: 'Abyssal Teal',
+        sceneBg: 0x091b24,
+        vars: {
+          '--bg': '#091b24',
+          '--surface': 'rgba(9, 28, 38, 0.76)',
+          '--surface-elevated': 'rgba(14, 42, 56, 0.90)',
+          '--seg-bg': 'rgba(5, 16, 22, 0.68)',
+          '--btn-bg': 'rgba(120, 220, 250, 0.04)',
+          '--hover-bg': 'rgba(120, 220, 250, 0.10)',
+          '--border': 'rgba(110, 212, 240, 0.16)',
+          '--border-subtle': 'rgba(110, 212, 240, 0.08)',
+          '--text-primary': '#eef7fb',
+          '--text-secondary': '#8db6c7',
+          '--edition-color': '#bce8f7',
+          '--hint-color': 'rgba(141, 182, 199, 0.78)',
+          '--accent': '#e6bc5a',
+          '--accent-cyan': '#52e2ff',
+          '--accent-soft': 'rgba(230, 188, 90, 0.18)',
+          '--cyan-soft': 'rgba(82, 226, 255, 0.15)',
+          '--active-text': '#f7d277',
+          '--active-cyan-text': '#9ff0ff',
+          '--radeon-grad': 'linear-gradient(90deg, #f6d883 0%, #e6bc5a 50%, #7de8ff 100%)',
+          '--title-shadow': '0 2px 14px rgba(2, 12, 18, 0.75)',
+          '--meta-shadow': '0 1px 8px rgba(2, 12, 18, 0.8)',
+          '--slider-track': 'rgba(140, 220, 245, 0.18)',
+          '--slider-thumb-border': '#091b24',
+          '--dock-shadow': '0 20px 50px rgba(2, 10, 15, 0.62)'
+        }
+      },
+      linen: {
+        label: 'Warm Linen',
+        sceneBg: 0xebe2da,
+        vars: {
+          '--bg': '#ebe2da',
+          '--surface': 'rgba(248, 243, 238, 0.84)',
+          '--surface-elevated': 'rgba(255, 252, 248, 0.95)',
+          '--seg-bg': 'rgba(222, 211, 200, 0.72)',
+          '--btn-bg': 'rgba(42, 30, 20, 0.04)',
+          '--hover-bg': 'rgba(42, 30, 20, 0.09)',
+          '--border': 'rgba(46, 34, 22, 0.14)',
+          '--border-subtle': 'rgba(46, 34, 22, 0.08)',
+          '--text-primary': '#221a14',
+          '--text-secondary': '#635346',
+          '--edition-color': '#184b66',
+          '--hint-color': 'rgba(72, 58, 46, 0.72)',
+          '--accent': '#946310',
+          '--accent-cyan': '#136d8c',
+          '--accent-soft': 'rgba(148, 99, 16, 0.15)',
+          '--cyan-soft': 'rgba(19, 109, 140, 0.13)',
+          '--active-text': '#6e4706',
+          '--active-cyan-text': '#0d536c',
+          '--radeon-grad': 'linear-gradient(90deg, #8a5b0c 0%, #165270 55%, #0e6f8f 100%)',
+          '--title-shadow': 'none',
+          '--meta-shadow': 'none',
+          '--slider-track': 'rgba(46, 34, 22, 0.18)',
+          '--slider-thumb-border': '#f8f3ee',
+          '--dock-shadow': '0 16px 38px rgba(42, 28, 16, 0.13)'
+        }
+      },
+      graphite: {
+        label: 'Graphite',
+        sceneBg: 0x1a1714,
+        vars: {
+          '--bg': '#1a1714',
+          '--surface': 'rgba(28, 24, 20, 0.78)',
+          '--surface-elevated': 'rgba(42, 36, 30, 0.90)',
+          '--seg-bg': 'rgba(16, 13, 10, 0.68)',
+          '--btn-bg': 'rgba(235, 200, 140, 0.04)',
+          '--hover-bg': 'rgba(235, 200, 140, 0.10)',
+          '--border': 'rgba(228, 190, 114, 0.16)',
+          '--border-subtle': 'rgba(228, 190, 114, 0.08)',
+          '--text-primary': '#f7f3ec',
+          '--text-secondary': '#b4a796',
+          '--edition-color': '#ead8b6',
+          '--hint-color': 'rgba(180, 167, 150, 0.78)',
+          '--accent': '#ebc05d',
+          '--accent-cyan': '#4dd6f5',
+          '--accent-soft': 'rgba(235, 192, 93, 0.20)',
+          '--cyan-soft': 'rgba(77, 214, 245, 0.14)',
+          '--active-text': '#fad57c',
+          '--active-cyan-text': '#96ebff',
+          '--radeon-grad': 'linear-gradient(90deg, #fae092 0%, #ebc05d 55%, #7de5fc 100%)',
+          '--title-shadow': '0 2px 14px rgba(12, 9, 6, 0.75)',
+          '--meta-shadow': '0 1px 8px rgba(12, 9, 6, 0.8)',
+          '--slider-track': 'rgba(235, 205, 150, 0.18)',
+          '--slider-thumb-border': '#1a1714',
+          '--dock-shadow': '0 20px 50px rgba(8, 6, 4, 0.62)'
+        }
+      },
+      light: {
+        label: 'Studio Mist',
+        sceneBg: 0xdce3ea,
+        vars: {
+          '--bg': '#dce3ea',
+          '--surface': 'rgba(245, 248, 251, 0.82)',
+          '--surface-elevated': 'rgba(255, 255, 255, 0.94)',
+          '--seg-bg': 'rgba(206, 216, 226, 0.72)',
+          '--btn-bg': 'rgba(16, 32, 48, 0.035)',
+          '--hover-bg': 'rgba(16, 32, 48, 0.08)',
+          '--border': 'rgba(16, 32, 48, 0.13)',
+          '--border-subtle': 'rgba(16, 32, 48, 0.08)',
+          '--text-primary': '#101a24',
+          '--text-secondary': '#4b5d70',
+          '--edition-color': '#184b66',
+          '--hint-color': 'rgba(48, 66, 84, 0.72)',
+          '--accent': '#9e6d12',
+          '--accent-cyan': '#0c7da3',
+          '--accent-soft': 'rgba(158, 109, 18, 0.14)',
+          '--cyan-soft': 'rgba(12, 125, 163, 0.13)',
+          '--active-text': '#785008',
+          '--active-cyan-text': '#095f7d',
+          '--radeon-grad': 'linear-gradient(90deg, #8e610d 0%, #165270 55%, #0a7b9e 100%)',
+          '--title-shadow': 'none',
+          '--meta-shadow': 'none',
+          '--slider-track': 'rgba(16, 32, 48, 0.18)',
+          '--slider-thumb-border': '#f5f8fb',
+          '--dock-shadow': '0 16px 38px rgba(18, 32, 46, 0.14)'
+        }
+      }
+    };
+
+    const themeNameVal = document.getElementById('themeNameVal');
+    const themeBtns = document.querySelectorAll('#bgThemeGroup .swatch-btn');
+
+    function applyBackdropTheme(themeKey) {
+      const theme = backdropThemes[themeKey] || backdropThemes.obsidian;
+      scene.background.set(theme.sceneBg);
+      const rootStyle = document.documentElement.style;
+      for (const [k, v] of Object.entries(theme.vars)) {
+        rootStyle.setProperty(k, v);
+      }
+      if (themeNameVal) themeNameVal.textContent = theme.label;
+      themeBtns.forEach((b) => {
+        const active = b.dataset.theme === themeKey;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyBackdropTheme(btn.dataset.theme));
+    });
+
+    if (!isSoftwareGl) {
+      renderer.compile(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frameId = 0;
+
+    function afterDraw(cb) {
+      const gl = renderer.getContext();
+      const sync = gl && gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
+      if (!sync) {
+        frameId = window.setTimeout(cb, 80);
+        return;
+      }
+      gl.flush();
+      const poll = () => {
+        const status = gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (status === gl.UNSIGNALED) {
+          frameId = window.setTimeout(poll, 5);
+        } else {
+          gl.deleteSync(sync);
+          frameId = window.setTimeout(cb, 80);
+        }
+      };
+      frameId = window.setTimeout(poll, 5);
+    }
+
+    function tick() {
+      const delta = Math.min(clock.getDelta(), 0.05);
+
+      state.explodeCurrent = THREE.MathUtils.damp(state.explodeCurrent, state.explodeTarget, 7.5, delta);
+      const ex = state.explodeCurrent;
+      shroudLayer.position.z = ex * 1.15;
+      fansLayer.position.z = ex * 0.62;
+      heatsinkLayer.position.z = ex * 0.04;
+      pcbLayer.position.z = -ex * 0.56;
+      backplateLayer.position.z = -ex * 1.12;
+      ioBracketLayer.position.set(ex * 0.35, -ex * 0.35, -ex * 0.42);
+
+      state.poseProgressCurrent = THREE.MathUtils.damp(state.poseProgressCurrent, state.poseProgressTarget, 5.5, delta);
+      const p = state.poseProgressCurrent;
+      cardRoot.rotation.z = p * (-Math.PI / 2);
+      cardRoot.rotation.x = 0;
+      cardRoot.position.y = p * 1.65;
+      cardRoot.position.x = p * -1.65;
+
+      const targetRpm = state.fanSpeedTarget * (state.pMode ? 1.0 : 0.65);
+      state.fanSpeedCurrent = THREE.MathUtils.damp(state.fanSpeedCurrent, targetRpm, 4.5, delta);
+      if (state.fanSpeedCurrent > 0.002) {
+        const ang = state.fanSpeedCurrent * delta * 9.0;
+        for (const fg of fanGroups) {
+          fg.rotation.z += ang * fg.userData.spinDir;
+        }
+      }
+
+      if (state.camTransition) {
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, state.camTransition.pos.x, 5.5, delta);
+        camera.position.y = THREE.MathUtils.damp(camera.position.y, state.camTransition.pos.y, 5.5, delta);
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, state.camTransition.pos.z, 5.5, delta);
+
+        controls.target.x = THREE.MathUtils.damp(controls.target.x, state.camTransition.target.x, 5.5, delta);
+        controls.target.y = THREE.MathUtils.damp(controls.target.y, state.camTransition.target.y, 5.5, delta);
+        controls.target.z = THREE.MathUtils.damp(controls.target.z, state.camTransition.target.z, 5.5, delta);
+
+        if (
+          camera.position.distanceTo(state.camTransition.pos) < 0.015 &&
+          controls.target.distanceTo(state.camTransition.target) < 0.015
+        ) {
+          state.camTransition = null;
+        }
+      }
+
+      if (isSoftwareGl && state.autoOrbit) {
+        cardRoot.rotation.y += delta * 0.45;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
+    }
+
+    tick();
+
+    window.addEventListener('beforeunload', () => {
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      renderer.dispose();
+    });
+  </script>
+</body>
+</html>
